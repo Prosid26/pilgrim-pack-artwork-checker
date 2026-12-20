@@ -69,7 +69,8 @@ def main() -> None:
             "Layer 2 (OpenCV/Pillow) and Layer 3 (Rules Engine) run live on every PNG."
         )
     else:
-        print("[INFO] Layer 1 mode: LIVE Gemini Vision API (gemini-2.5-flash, temperature=0).")
+        model_name = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite"
+        print(f"[INFO] Layer 1 mode: LIVE Gemini Vision API ({model_name}, temperature=0).")
 
     png_files = sorted(ARTWORKS_DIR.glob("*.png"))
     if not png_files:

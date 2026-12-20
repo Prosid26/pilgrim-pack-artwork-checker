@@ -1,7 +1,7 @@
 # PackGuard — BUILD_LOG.md
 
 **Project:** Pilgrim Project 03 — Pack Artwork Checker & Tamper-Evident Version Tracker  
-**Stack:** FastAPI + SQLAlchemy (SQLite locally / PostgreSQL on Render) + OpenCV/Pillow + Gemini Vision (`gemini-2.5-flash`) | Next.js (App Router, TypeScript) + Tailwind CSS + SWR (Vercel)
+**Stack:** FastAPI + SQLAlchemy (SQLite locally / PostgreSQL on Render) + OpenCV/Pillow + Gemini Vision (`gemini-3.5-flash-lite`, configurable via `GEMINI_MODEL`) | Next.js (App Router, TypeScript) + Tailwind CSS + SWR (Vercel)
 
 ---
 
@@ -15,7 +15,7 @@ Artwork PNG Upload (Front + Back Panels)
             ▼
 ┌──────────────────────────────────────────────────────────┐
 │  Layer 1 — AI Vision Extraction (backend/checker/extractor.py)
-│  Gemini 2.5 Flash (temperature=0, strict JSON schema)
+│  Gemini 3.5 Flash Lite (temperature=0, strict JSON schema)
 │  • Character-for-character transcription (no autocorrect)
 │  • Normalized [ymin, xmin, ymax, xmax] bounding boxes
 │  • Narrow semantic helper ONLY for Rule 3.1 paraphrases
@@ -54,7 +54,7 @@ Artwork PNG Upload (Front + Back Panels)
 
 | Layer | Technique | What It Handles | Why This Boundary Was Chosen |
 |---|---|---|---|
-| **Layer 1: Text & Layout Extraction** | AI Vision (`gemini-2.5-flash`, `temperature=0`, structured JSON schema) | Reads both front & back panels of arbitrary unseen pack designs, transcribes exact spelling (`Niacinamde`, `DIRECTONS`), distinguishes `"Marketed by"` from `"Manufactured by"`, locates normalized bounding boxes (`0–1000`). | Pack layouts vary across brands and SKUs. Rigid regex OCR templates break when a product title wraps onto two lines or a declaration box shifts height. |
+| **Layer 1: Text & Layout Extraction** | AI Vision (`gemini-3.5-flash-lite`, `temperature=0`, structured JSON schema) | Reads both front & back panels of arbitrary unseen pack designs, transcribes exact spelling (`Niacinamde`, `DIRECTONS`), distinguishes `"Marketed by"` from `"Manufactured by"`, locates normalized bounding boxes (`0–1000`). | Pack layouts vary across brands and SKUs. Rigid regex OCR templates break when a product title wraps onto two lines or a declaration box shifts height. |
 | **Layer 1b: Rule 3.1 Paraphrase Check** | Narrow AI semantic check | Triggered **only** when a non-banned front claim does not match `approved_claims` verbatim. Answers whether it means the same thing in different words. | Rule 3.1 explicitly allows *"claims that say the same thing in different words"* — something exact string matching cannot judge fairly. |
 | **Layer 2: Font Size Legibility** | Deterministic CV (`OpenCV` + `Pillow`) | Measures actual pixel ink height of `ingredients_body`, `mrp_line`, and `net_qty_line` via horizontal ink projection (with a fallback scan inside `declaration_box`). Flags Rule 2.1 when ratio `< 0.80`. | LLMs cannot reliably count rendered pixels or compare font point sizes accurately. Deterministic pixel measurement gives reproducible numbers (e.g., `5.0px vs 13.0px, ratio 0.39`). |
 | **Layer 3: Compliance Rules** | Fixed Python Logic | Exact product name check, net quantity value/unit match, MRP format & value, tax text, Batch/Mfg/Expiry date parsing & ordering, 6-digit PIN regex, ingredient fuzzy alignment (typo vs missing vs reorder), banned medical/absolute claim word-boundary regexes. | Regulatory checks must be 100% deterministic, auditable, fast, and free of hallucination. Every finding cites its exact `Rule X.Y` ID. |

@@ -2,7 +2,7 @@
 
 A full-stack compliance checker and tamper-evident approval workflow tracker for cosmetic pack artworks (Pilgrim Project 03).
 
-- **Backend:** FastAPI + SQLAlchemy (SQLite locally, PostgreSQL-ready via `DATABASE_URL`) + OpenCV/Pillow + Gemini Vision (`gemini-2.5-flash`)
+- **Backend:** FastAPI + SQLAlchemy (SQLite locally, PostgreSQL-ready via `DATABASE_URL`) + OpenCV/Pillow + Gemini Vision (`gemini-3.5-flash-lite`, configurable via `GEMINI_MODEL`)
 - **Frontend:** Next.js (App Router, TypeScript) + Tailwind CSS + Lucide icons + SWR
 
 ---
@@ -10,7 +10,7 @@ A full-stack compliance checker and tamper-evident approval workflow tracker for
 ## Key Features
 
 - **3-Layer Hybrid Automated Checker**
-  1. **Layer 1 — AI Vision Extraction (`backend/checker/extractor.py`):** Gemini Vision (`gemini-2.5-flash`, `temperature=0`, structured JSON schema) transcribes both Front & Back panels character-for-character (never autocorrecting typos) and returns normalized bounding boxes (`0–1000`). Includes a narrow semantic-check helper exclusively for Rule 3.1 paraphrases.
+  1. **Layer 1 — AI Vision Extraction (`backend/checker/extractor.py`):** Gemini Vision (`gemini-3.5-flash-lite`, configurable via `GEMINI_MODEL`, `temperature=0`, structured JSON schema) transcribes both Front & Back panels character-for-character (never autocorrecting typos) and returns normalized bounding boxes (`0–1000`). Includes a narrow semantic-check helper exclusively for Rule 3.1 paraphrases.
   2. **Layer 2 — Deterministic CV Legibility (`backend/checker/legibility.py`):** OpenCV + Pillow measure rendered pixel ink heights of Ingredients, MRP, and Net Qty lines and flag Rule 2.1 whenever `ratio < 0.80`.
   3. **Layer 3 — Fixed Rule Engine (`backend/checker/rules_engine.py`):** Dynamically loads `data/product_master.csv` and enforces Rules 1.1–1.12, 2.1–2.2, and 3.1–3.3 with explicit `Rule X.Y` citations.
 - **5-Step Sequential Approval Workflow (Rule 4):** `Design Lead → Brand Manager → Regulatory → Quality → Print Vendor → READY_TO_PRINT`, with server-side RBAC (`HTTP 403`), self-approval prohibition (`HTTP 403`), required rejection comments (`HTTP 400`), automatic restart on `v2+` uploads, and single active `READY_TO_PRINT` version enforcement.

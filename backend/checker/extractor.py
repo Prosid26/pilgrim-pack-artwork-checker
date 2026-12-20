@@ -1,4 +1,4 @@
-"""Layer 1 — AI Vision Extraction using Gemini Vision (gemini-2.5-flash).
+"""Layer 1 — AI Vision Extraction using Gemini Vision (gemini-3.5-flash-lite).
 
 Sends BOTH the full artwork image AND a 2x upscaled crop of the back-panel
 declaration region so tiny text (e.g., 5px MRP on A11) is transcribed faithfully.
@@ -210,8 +210,15 @@ def _parse_json_response(raw_text: str) -> dict:
     return json.loads(cleaned)
 
 
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
+
+
+def _get_model_name() -> str:
+    return os.getenv("GEMINI_MODEL", DEFAULT_GEMINI_MODEL).strip() or DEFAULT_GEMINI_MODEL
+
+
 def extract_artwork_data(image_path: str | Path) -> ExtractionResult:
-    """Call Gemini Vision (gemini-2.5-flash, temperature=0) with full image + 2x declaration crop."""
+    """Call Gemini Vision (GEMINI_MODEL env var, default gemini-3.5-flash-lite, temperature=0) with full image + 2x declaration crop."""
     from google.genai import types
     from PIL import Image
 
@@ -226,7 +233,7 @@ def extract_artwork_data(image_path: str | Path) -> ExtractionResult:
 
         def _invoke():
             return client.models.generate_content(
-                model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
+                model=_get_model_name(),
                 contents=[EXTRACTION_PROMPT, rgb_img, decl_crop],
                 config=types.GenerateContentConfig(
                     temperature=0.0,
@@ -274,7 +281,7 @@ def check_claim_equivalence(
 
     def _invoke():
         return client.models.generate_content(
-            model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
+            model=_get_model_name(),
             contents=[prompt],
             config=types.GenerateContentConfig(
                 temperature=0.0,
