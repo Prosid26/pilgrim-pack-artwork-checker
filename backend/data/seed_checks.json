@@ -1,0 +1,1966 @@
+{
+  "A01_Red_Vine_Face_Serum.png": {
+    "artwork_code": "A01",
+    "filename": "A01_Red_Vine_Face_Serum.png",
+    "status": "AUTO_PASS",
+    "extraction_source": "cached_extraction",
+    "checked_at": "2026-12-20T19:14:58.500751+00:00",
+    "matched_product_code": "P1",
+    "matched_product_name": "Red Vine Face Serum",
+    "sku_match_confidence": 1.0,
+    "findings": [],
+    "legibility": {
+      "ingredients_px": 13.0,
+      "mrp_px": 13.0,
+      "net_qty_px": 13.0,
+      "mrp_ratio": 1.0,
+      "net_qty_ratio": 1.0,
+      "mrp_too_small": false,
+      "net_qty_too_small": false,
+      "threshold": 0.8,
+      "ingredients_bbox_used": [
+        174,
+        544,
+        212,
+        912
+      ],
+      "mrp_bbox_used": [
+        347,
+        555,
+        364,
+        735
+      ],
+      "net_qty_bbox_used": [
+        326,
+        555,
+        342,
+        635
+      ],
+      "method": "bbox_horizontal_ink_projection"
+    },
+    "extracted": {
+      "product_name": "Red Vine Face Serum",
+      "variant": "with Resveratrol & Niacinamide",
+      "front_claims": [
+        "Boosts radiance",
+        "Lightweight, non-sticky",
+        "Suitable for all skin types"
+      ],
+      "front_net_qty": "30 ml",
+      "back_headings": [
+        "DIRECTIONS",
+        "INGREDIENTS",
+        "CAUTION"
+      ],
+      "directions_text": "Apply 2-3 drops on clean skin or scalp. Use daily. For external use only.",
+      "ingredients_list": [
+        "Aqua",
+        "Glycerin",
+        "Niacinamide",
+        "Vitis Vinifera (Red Vine) Extract",
+        "Resveratrol",
+        "Sodium Hyaluronate",
+        "Phenoxyethanol",
+        "Ethylhexylglycerin"
+      ],
+      "caution_text": "Do a patch test before use. Avoid contact with eyes. Keep out of reach of children. Store in a cool, dry place.",
+      "back_net_qty": "30 ml",
+      "mrp_raw": "MRP Rs 649.00",
+      "mrp_numeric": 649.0,
+      "has_inclusive_of_taxes": true,
+      "batch_no": "PGB2611A",
+      "mfg_date": "11/2026",
+      "expiry_date": "10/2028",
+      "manufacturer_details": "Manufactured by: Sunline Cosmetics Pvt. Ltd., Plot 14, MIDC Phase 2, Taloja, Raigad 410208, Maharashtra",
+      "mfg_licence_no": "MH/COS/2024/1187",
+      "customer_care": "care@example.com | 1800-000-0000 (Mon-Sat, 10am-6pm)",
+      "bboxes": {
+        "product_name": [
+          228,
+          52,
+          272,
+          412
+        ],
+        "claims": [
+          354,
+          52,
+          438,
+          250
+        ],
+        "front_net_qty": [
+          900,
+          52,
+          926,
+          110
+        ],
+        "back_headings": [
+          90,
+          544,
+          106,
+          625
+        ],
+        "ingredients_body": [
+          174,
+          544,
+          212,
+          912
+        ],
+        "declaration_box": [
+          309,
+          546,
+          441,
+          941
+        ],
+        "mrp_line": [
+          347,
+          555,
+          364,
+          735
+        ],
+        "net_qty_line": [
+          326,
+          555,
+          342,
+          635
+        ],
+        "footer": [
+          454,
+          544,
+          553,
+          910
+        ]
+      }
+    }
+  },
+  "A02_Rosemary_Hair_Growth_Oil.png": {
+    "artwork_code": "A02",
+    "filename": "A02_Rosemary_Hair_Growth_Oil.png",
+    "status": "AUTO_FAIL",
+    "extraction_source": "cached_extraction",
+    "checked_at": "2026-12-20T19:14:58.511661+00:00",
+    "matched_product_code": "P2",
+    "matched_product_name": "Rosemary Hair Growth Oil",
+    "sku_match_confidence": 1.0,
+    "findings": [
+      {
+        "rule_id": "Rule 1.3",
+        "error_type": "MRP_MISMATCH",
+        "severity": "CRITICAL",
+        "panel": "BACK",
+        "location": "MRP line",
+        "bbox": [
+          347,
+          555,
+          364,
+          735
+        ],
+        "expected": "MRP Rs 449.00",
+        "found": "MRP Rs 499.00",
+        "detail": "MRP mismatch: found 'MRP Rs 499.00' (Rs 499.00) instead of product master MRP Rs 449.00 (Rule 1.3)."
+      }
+    ],
+    "legibility": {
+      "ingredients_px": 13.0,
+      "mrp_px": 13.0,
+      "net_qty_px": 13.0,
+      "mrp_ratio": 1.0,
+      "net_qty_ratio": 1.0,
+      "mrp_too_small": false,
+      "net_qty_too_small": false,
+      "threshold": 0.8,
+      "ingredients_bbox_used": [
+        174,
+        544,
+        212,
+        940
+      ],
+      "mrp_bbox_used": [
+        347,
+        555,
+        364,
+        735
+      ],
+      "net_qty_bbox_used": [
+        326,
+        555,
+        342,
+        642
+      ],
+      "method": "bbox_horizontal_ink_projection"
+    },
+    "extracted": {
+      "product_name": "Rosemary Hair Growth Oil",
+      "variant": "with Biotin & Castor Oil",
+      "front_claims": [
+        "Nourishes the scalp",
+        "Reduces hair breakage",
+        "Non-greasy formula"
+      ],
+      "front_net_qty": "200 ml",
+      "back_headings": [
+        "DIRECTIONS",
+        "INGREDIENTS",
+        "CAUTION"
+      ],
+      "directions_text": "Apply 2-3 drops on clean skin or scalp. Use daily. For external use only.",
+      "ingredients_list": [
+        "Ricinus Communis (Castor) Seed Oil",
+        "Rosmarinus Officinalis (Rosemary) Leaf Oil",
+        "Cocos Nucifera Oil",
+        "Biotin",
+        "Tocopherol"
+      ],
+      "caution_text": "Do a patch test before use. Avoid contact with eyes. Keep out of reach of children. Store in a cool, dry place.",
+      "back_net_qty": "200 ml",
+      "mrp_raw": "MRP Rs 499.00",
+      "mrp_numeric": 499.0,
+      "has_inclusive_of_taxes": true,
+      "batch_no": "PGB2611A",
+      "mfg_date": "11/2026",
+      "expiry_date": "10/2028",
+      "manufacturer_details": "Manufactured by: Sunline Cosmetics Pvt. Ltd., Plot 14, MIDC Phase 2, Taloja, Raigad 410208, Maharashtra",
+      "mfg_licence_no": "MH/COS/2024/1187",
+      "customer_care": "care@example.com | 1800-000-0000 (Mon-Sat, 10am-6pm)",
+      "bboxes": {
+        "product_name": [
+          228,
+          52,
+          322,
+          440
+        ],
+        "claims": [
+          406,
+          52,
+          488,
+          240
+        ],
+        "front_net_qty": [
+          900,
+          52,
+          926,
+          118
+        ],
+        "back_headings": [
+          90,
+          544,
+          106,
+          625
+        ],
+        "ingredients_body": [
+          174,
+          544,
+          212,
+          940
+        ],
+        "declaration_box": [
+          309,
+          546,
+          441,
+          941
+        ],
+        "mrp_line": [
+          347,
+          555,
+          364,
+          735
+        ],
+        "net_qty_line": [
+          326,
+          555,
+          342,
+          642
+        ],
+        "footer": [
+          454,
+          544,
+          553,
+          910
+        ]
+      }
+    }
+  },
+  "A02_v2_Rosemary_Hair_Growth_Oil.png": {
+    "artwork_code": "A02_v2",
+    "filename": "A02_v2_Rosemary_Hair_Growth_Oil.png",
+    "status": "AUTO_PASS",
+    "extraction_source": "cached_extraction",
+    "checked_at": "2026-12-20T19:14:58.523450+00:00",
+    "matched_product_code": "P2",
+    "matched_product_name": "Rosemary Hair Growth Oil",
+    "sku_match_confidence": 1.0,
+    "findings": [],
+    "legibility": {
+      "ingredients_px": 13.0,
+      "mrp_px": 13.0,
+      "net_qty_px": 13.0,
+      "mrp_ratio": 1.0,
+      "net_qty_ratio": 1.0,
+      "mrp_too_small": false,
+      "net_qty_too_small": false,
+      "threshold": 0.8,
+      "ingredients_bbox_used": [
+        174,
+        544,
+        212,
+        940
+      ],
+      "mrp_bbox_used": [
+        347,
+        555,
+        364,
+        735
+      ],
+      "net_qty_bbox_used": [
+        326,
+        555,
+        342,
+        642
+      ],
+      "method": "bbox_horizontal_ink_projection"
+    },
+    "extracted": {
+      "product_name": "Rosemary Hair Growth Oil",
+      "variant": "with Biotin & Castor Oil",
+      "front_claims": [
+        "Nourishes the scalp",
+        "Reduces hair breakage",
+        "Non-greasy formula"
+      ],
+      "front_net_qty": "200 ml",
+      "back_headings": [
+        "DIRECTIONS",
+        "INGREDIENTS",
+        "CAUTION"
+      ],
+      "directions_text": "Apply 2-3 drops on clean skin or scalp. Use daily. For external use only.",
+      "ingredients_list": [
+        "Ricinus Communis (Castor) Seed Oil",
+        "Rosmarinus Officinalis (Rosemary) Leaf Oil",
+        "Cocos Nucifera Oil",
+        "Biotin",
+        "Tocopherol"
+      ],
+      "caution_text": "Do a patch test before use. Avoid contact with eyes. Keep out of reach of children. Store in a cool, dry place.",
+      "back_net_qty": "200 ml",
+      "mrp_raw": "MRP Rs 449.00",
+      "mrp_numeric": 449.0,
+      "has_inclusive_of_taxes": true,
+      "batch_no": "PGB2611A",
+      "mfg_date": "11/2026",
+      "expiry_date": "10/2028",
+      "manufacturer_details": "Manufactured by: Sunline Cosmetics Pvt. Ltd., Plot 14, MIDC Phase 2, Taloja, Raigad 410208, Maharashtra",
+      "mfg_licence_no": "MH/COS/2024/1187",
+      "customer_care": "care@example.com | 1800-000-0000 (Mon-Sat, 10am-6pm)",
+      "bboxes": {
+        "product_name": [
+          228,
+          52,
+          322,
+          440
+        ],
+        "claims": [
+          406,
+          52,
+          488,
+          240
+        ],
+        "front_net_qty": [
+          900,
+          52,
+          926,
+          118
+        ],
+        "back_headings": [
+          90,
+          544,
+          106,
+          625
+        ],
+        "ingredients_body": [
+          174,
+          544,
+          212,
+          940
+        ],
+        "declaration_box": [
+          309,
+          546,
+          441,
+          941
+        ],
+        "mrp_line": [
+          347,
+          555,
+          364,
+          735
+        ],
+        "net_qty_line": [
+          326,
+          555,
+          342,
+          642
+        ],
+        "footer": [
+          454,
+          544,
+          553,
+          910
+        ]
+      }
+    }
+  },
+  "A03_10pct_Niacinamide_Face_Serum.png": {
+    "artwork_code": "A03",
+    "filename": "A03_10pct_Niacinamide_Face_Serum.png",
+    "status": "AUTO_FAIL",
+    "extraction_source": "cached_extraction",
+    "checked_at": "2026-12-20T19:14:58.542463+00:00",
+    "matched_product_code": "P3",
+    "matched_product_name": "10% Niacinamide Face Serum",
+    "sku_match_confidence": 1.0,
+    "findings": [
+      {
+        "rule_id": "Rule 1.2",
+        "error_type": "MISSING_NET_QUANTITY",
+        "severity": "CRITICAL",
+        "panel": "BOTH",
+        "location": "Front bottom & Back declaration box",
+        "bbox": [
+          309,
+          546,
+          421,
+          941
+        ],
+        "expected": "30 ml",
+        "found": "(missing on both panels)",
+        "detail": "Net quantity is missing from the artwork; expected '30 ml' (Rule 1.2)."
+      }
+    ],
+    "legibility": {
+      "ingredients_px": 13.0,
+      "mrp_px": 13.0,
+      "net_qty_px": null,
+      "mrp_ratio": 1.0,
+      "net_qty_ratio": null,
+      "mrp_too_small": false,
+      "net_qty_too_small": false,
+      "threshold": 0.8,
+      "ingredients_bbox_used": [
+        174,
+        544,
+        212,
+        912
+      ],
+      "mrp_bbox_used": [
+        326,
+        555,
+        344,
+        735
+      ],
+      "net_qty_bbox_used": null,
+      "method": "bbox_horizontal_ink_projection"
+    },
+    "extracted": {
+      "product_name": "10% Niacinamide Face Serum",
+      "variant": "with Zinc",
+      "front_claims": [
+        "Helps reduce the look of pores",
+        "Controls excess oil",
+        "Fragrance free"
+      ],
+      "front_net_qty": null,
+      "back_headings": [
+        "DIRECTIONS",
+        "INGREDIENTS",
+        "CAUTION"
+      ],
+      "directions_text": "Apply 2-3 drops on clean skin or scalp. Use daily. For external use only.",
+      "ingredients_list": [
+        "Aqua",
+        "Niacinamide",
+        "Zinc PCA",
+        "Glycerin",
+        "Pentylene Glycol",
+        "Xanthan Gum",
+        "Phenoxyethanol"
+      ],
+      "caution_text": "Do a patch test before use. Avoid contact with eyes. Keep out of reach of children. Store in a cool, dry place.",
+      "back_net_qty": null,
+      "mrp_raw": "MRP Rs 549.00",
+      "mrp_numeric": 549.0,
+      "has_inclusive_of_taxes": true,
+      "batch_no": "PGB2611A",
+      "mfg_date": "11/2026",
+      "expiry_date": "10/2028",
+      "manufacturer_details": "Manufactured by: Sunline Cosmetics Pvt. Ltd., Plot 14, MIDC Phase 2, Taloja, Raigad 410208, Maharashtra",
+      "mfg_licence_no": "MH/COS/2024/1187",
+      "customer_care": "care@example.com | 1800-000-0000 (Mon-Sat, 10am-6pm)",
+      "bboxes": {
+        "product_name": [
+          228,
+          52,
+          322,
+          432
+        ],
+        "claims": [
+          406,
+          52,
+          490,
+          276
+        ],
+        "front_net_qty": null,
+        "back_headings": [
+          90,
+          544,
+          106,
+          625
+        ],
+        "ingredients_body": [
+          174,
+          544,
+          212,
+          912
+        ],
+        "declaration_box": [
+          309,
+          546,
+          421,
+          941
+        ],
+        "mrp_line": [
+          326,
+          555,
+          344,
+          735
+        ],
+        "net_qty_line": null,
+        "footer": [
+          433,
+          544,
+          533,
+          910
+        ]
+      }
+    }
+  },
+  "A04_Rosemary_Anti_Hair_Fall_Shampoo.png": {
+    "artwork_code": "A04",
+    "filename": "A04_Rosemary_Anti_Hair_Fall_Shampoo.png",
+    "status": "AUTO_FAIL",
+    "extraction_source": "cached_extraction",
+    "checked_at": "2026-12-20T19:14:58.561711+00:00",
+    "matched_product_code": "P7",
+    "matched_product_name": "Rosemary Anti Hair Fall Shampoo",
+    "sku_match_confidence": 1.0,
+    "findings": [
+      {
+        "rule_id": "Rule 3.2",
+        "error_type": "PROHIBITED_MEDICAL_CLAIM",
+        "severity": "CRITICAL",
+        "panel": "FRONT",
+        "location": "Front claims",
+        "bbox": [
+          406,
+          52,
+          548,
+          300
+        ],
+        "expected": "No medical or therapeutic claims",
+        "found": "Cures hair fall in 2 weeks",
+        "detail": "Prohibited medical/therapeutic claim 'Cures hair fall in 2 weeks' contains banned term 'cure/cures' (Rule 3.2)."
+      },
+      {
+        "rule_id": "Rule 3.3",
+        "error_type": "PROHIBITED_ABSOLUTE_CLAIM",
+        "severity": "CRITICAL",
+        "panel": "FRONT",
+        "location": "Front claims",
+        "bbox": [
+          406,
+          52,
+          548,
+          300
+        ],
+        "expected": "No absolute or guarantee claims",
+        "found": "100% guaranteed results",
+        "detail": "Prohibited absolute/guarantee claim '100% guaranteed results' contains banned term '100%' (Rule 3.3)."
+      }
+    ],
+    "legibility": {
+      "ingredients_px": 12.5,
+      "mrp_px": 13.0,
+      "net_qty_px": 13.0,
+      "mrp_ratio": 1.04,
+      "net_qty_ratio": 1.04,
+      "mrp_too_small": false,
+      "net_qty_too_small": false,
+      "threshold": 0.8,
+      "ingredients_bbox_used": [
+        174,
+        544,
+        212,
+        935
+      ],
+      "mrp_bbox_used": [
+        347,
+        555,
+        364,
+        735
+      ],
+      "net_qty_bbox_used": [
+        326,
+        555,
+        342,
+        642
+      ],
+      "method": "bbox_horizontal_ink_projection"
+    },
+    "extracted": {
+      "product_name": "Rosemary Anti Hair Fall Shampoo",
+      "variant": "with Biotin",
+      "front_claims": [
+        "Strengthens hair",
+        "Reduces hair fall due to breakage",
+        "Sulphate-mild formula",
+        "Cures hair fall in 2 weeks",
+        "100% guaranteed results"
+      ],
+      "front_net_qty": "200 ml",
+      "back_headings": [
+        "DIRECTIONS",
+        "INGREDIENTS",
+        "CAUTION"
+      ],
+      "directions_text": "Apply 2-3 drops on clean skin or scalp. Use daily. For external use only.",
+      "ingredients_list": [
+        "Aqua",
+        "Sodium Laureth Sulfate",
+        "Cocamidopropyl Betaine",
+        "Rosmarinus Officinalis Leaf Extract",
+        "Biotin",
+        "Panthenol",
+        "Sodium Chloride",
+        "Sodium Benzoate"
+      ],
+      "caution_text": "Do a patch test before use. Avoid contact with eyes. Keep out of reach of children. Store in a cool, dry place.",
+      "back_net_qty": "200 ml",
+      "mrp_raw": "MRP Rs 399.00",
+      "mrp_numeric": 399.0,
+      "has_inclusive_of_taxes": true,
+      "batch_no": "PGB2611A",
+      "mfg_date": "11/2026",
+      "expiry_date": "10/2028",
+      "manufacturer_details": "Manufactured by: Sunline Cosmetics Pvt. Ltd., Plot 14, MIDC Phase 2, Taloja, Raigad 410208, Maharashtra",
+      "mfg_licence_no": "MH/COS/2024/1187",
+      "customer_care": "care@example.com | 1800-000-0000 (Mon-Sat, 10am-6pm)",
+      "bboxes": {
+        "product_name": [
+          228,
+          52,
+          324,
+          460
+        ],
+        "claims": [
+          406,
+          52,
+          548,
+          300
+        ],
+        "front_net_qty": [
+          900,
+          52,
+          926,
+          118
+        ],
+        "back_headings": [
+          90,
+          544,
+          106,
+          625
+        ],
+        "ingredients_body": [
+          174,
+          544,
+          212,
+          935
+        ],
+        "declaration_box": [
+          309,
+          546,
+          441,
+          941
+        ],
+        "mrp_line": [
+          347,
+          555,
+          364,
+          735
+        ],
+        "net_qty_line": [
+          326,
+          555,
+          342,
+          642
+        ],
+        "footer": [
+          454,
+          544,
+          553,
+          910
+        ]
+      }
+    }
+  },
+  "A05_Vitamin_C_Day_Cream.png": {
+    "artwork_code": "A05",
+    "filename": "A05_Vitamin_C_Day_Cream.png",
+    "status": "AUTO_FAIL",
+    "extraction_source": "cached_extraction",
+    "checked_at": "2026-12-20T19:14:58.575350+00:00",
+    "matched_product_code": "P8",
+    "matched_product_name": "Vitamin C Day Cream",
+    "sku_match_confidence": 1.0,
+    "findings": [
+      {
+        "rule_id": "Rule 1.11",
+        "error_type": "MISSING_INGREDIENT",
+        "severity": "CRITICAL",
+        "panel": "BACK",
+        "location": "Ingredients list",
+        "bbox": [
+          174,
+          544,
+          212,
+          912
+        ],
+        "expected": "Ascorbyl Glucoside",
+        "found": "(missing)",
+        "detail": "Missing ingredient 'Ascorbyl Glucoside' from back panel ingredient list (Rule 1.11)."
+      }
+    ],
+    "legibility": {
+      "ingredients_px": 13.0,
+      "mrp_px": 13.0,
+      "net_qty_px": 13.0,
+      "mrp_ratio": 1.0,
+      "net_qty_ratio": 1.0,
+      "mrp_too_small": false,
+      "net_qty_too_small": false,
+      "threshold": 0.8,
+      "ingredients_bbox_used": [
+        174,
+        544,
+        212,
+        912
+      ],
+      "mrp_bbox_used": [
+        347,
+        555,
+        364,
+        735
+      ],
+      "net_qty_bbox_used": [
+        326,
+        555,
+        342,
+        628
+      ],
+      "method": "bbox_horizontal_ink_projection"
+    },
+    "extracted": {
+      "product_name": "Vitamin C Day Cream",
+      "variant": "with Kakadu Plum",
+      "front_claims": [
+        "Brightens dull skin",
+        "Even-looking tone",
+        "For daily use"
+      ],
+      "front_net_qty": "50 g",
+      "back_headings": [
+        "DIRECTIONS",
+        "INGREDIENTS",
+        "CAUTION"
+      ],
+      "directions_text": "Apply 2-3 drops on clean skin or scalp. Use daily. For external use only.",
+      "ingredients_list": [
+        "Aqua",
+        "Glycerin",
+        "Terminalia Ferdinandiana Fruit Extract",
+        "Cetearyl Alcohol",
+        "Tocopherol",
+        "Phenoxyethanol"
+      ],
+      "caution_text": "Do a patch test before use. Avoid contact with eyes. Keep out of reach of children. Store in a cool, dry place.",
+      "back_net_qty": "50 g",
+      "mrp_raw": "MRP Rs 499.00",
+      "mrp_numeric": 499.0,
+      "has_inclusive_of_taxes": true,
+      "batch_no": "PGB2611A",
+      "mfg_date": "11/2026",
+      "expiry_date": "10/2028",
+      "manufacturer_details": "Manufactured by: Sunline Cosmetics Pvt. Ltd., Plot 14, MIDC Phase 2, Taloja, Raigad 410208, Maharashtra",
+      "mfg_licence_no": "MH/COS/2024/1187",
+      "customer_care": "care@example.com | 1800-000-0000 (Mon-Sat, 10am-6pm)",
+      "bboxes": {
+        "product_name": [
+          228,
+          52,
+          272,
+          412
+        ],
+        "claims": [
+          354,
+          52,
+          438,
+          220
+        ],
+        "front_net_qty": [
+          900,
+          52,
+          926,
+          102
+        ],
+        "back_headings": [
+          90,
+          544,
+          106,
+          625
+        ],
+        "ingredients_body": [
+          174,
+          544,
+          212,
+          912
+        ],
+        "declaration_box": [
+          309,
+          546,
+          441,
+          941
+        ],
+        "mrp_line": [
+          347,
+          555,
+          364,
+          735
+        ],
+        "net_qty_line": [
+          326,
+          555,
+          342,
+          628
+        ],
+        "footer": [
+          454,
+          544,
+          553,
+          910
+        ]
+      }
+    }
+  },
+  "A06_Matte_Sunscreen_SPF_50.png": {
+    "artwork_code": "A06",
+    "filename": "A06_Matte_Sunscreen_SPF_50.png",
+    "status": "AUTO_FAIL",
+    "extraction_source": "cached_extraction",
+    "checked_at": "2026-12-20T19:14:58.586650+00:00",
+    "matched_product_code": "P4",
+    "matched_product_name": "Matte Sunscreen SPF 50",
+    "sku_match_confidence": 1.0,
+    "findings": [
+      {
+        "rule_id": "Rule 1.5",
+        "error_type": "MISSING_BATCH_NUMBER",
+        "severity": "CRITICAL",
+        "panel": "BACK",
+        "location": "Declaration box",
+        "bbox": [
+          309,
+          546,
+          401,
+          941
+        ],
+        "expected": "Batch No. <value>",
+        "found": "(missing)",
+        "detail": "Missing mandatory 'Batch No.' declaration in the back panel declaration box (Rule 1.5)."
+      },
+      {
+        "rule_id": "Rule 1.7",
+        "error_type": "MISSING_EXPIRY_DATE",
+        "severity": "CRITICAL",
+        "panel": "BACK",
+        "location": "Declaration box",
+        "bbox": [
+          309,
+          546,
+          401,
+          941
+        ],
+        "expected": "Use before / Expiry: MM/YYYY",
+        "found": "(missing)",
+        "detail": "Missing 'Use before' or 'Expiry' date with month and year (Rule 1.7)."
+      }
+    ],
+    "legibility": {
+      "ingredients_px": 13.0,
+      "mrp_px": 13.0,
+      "net_qty_px": 13.0,
+      "mrp_ratio": 1.0,
+      "net_qty_ratio": 1.0,
+      "mrp_too_small": false,
+      "net_qty_too_small": false,
+      "threshold": 0.8,
+      "ingredients_bbox_used": [
+        174,
+        544,
+        212,
+        918
+      ],
+      "mrp_bbox_used": [
+        347,
+        555,
+        364,
+        735
+      ],
+      "net_qty_bbox_used": [
+        326,
+        555,
+        342,
+        628
+      ],
+      "method": "bbox_horizontal_ink_projection"
+    },
+    "extracted": {
+      "product_name": "Matte Sunscreen SPF 50",
+      "variant": "PA++++, broad spectrum",
+      "front_claims": [
+        "SPF 50 PA++++",
+        "No white cast",
+        "Matte finish"
+      ],
+      "front_net_qty": "50 g",
+      "back_headings": [
+        "DIRECTIONS",
+        "INGREDIENTS",
+        "CAUTION"
+      ],
+      "directions_text": "Apply 2-3 drops on clean skin or scalp. Use daily. For external use only.",
+      "ingredients_list": [
+        "Aqua",
+        "Ethylhexyl Methoxycinnamate",
+        "Zinc Oxide",
+        "Titanium Dioxide",
+        "Glycerin",
+        "Silica",
+        "Niacinamide",
+        "Phenoxyethanol"
+      ],
+      "caution_text": "Do a patch test before use. Avoid contact with eyes. Keep out of reach of children. Store in a cool, dry place.",
+      "back_net_qty": "50 g",
+      "mrp_raw": "MRP Rs 499.00",
+      "mrp_numeric": 499.0,
+      "has_inclusive_of_taxes": true,
+      "batch_no": null,
+      "mfg_date": "11/2026",
+      "expiry_date": null,
+      "manufacturer_details": "Manufactured by: Sunline Cosmetics Pvt. Ltd., Plot 14, MIDC Phase 2, Taloja, Raigad 410208, Maharashtra",
+      "mfg_licence_no": "MH/COS/2024/1187",
+      "customer_care": "care@example.com | 1800-000-0000 (Mon-Sat, 10am-6pm)",
+      "bboxes": {
+        "product_name": [
+          228,
+          52,
+          326,
+          412
+        ],
+        "claims": [
+          406,
+          52,
+          488,
+          210
+        ],
+        "front_net_qty": [
+          900,
+          52,
+          926,
+          102
+        ],
+        "back_headings": [
+          90,
+          544,
+          106,
+          625
+        ],
+        "ingredients_body": [
+          174,
+          544,
+          212,
+          918
+        ],
+        "declaration_box": [
+          309,
+          546,
+          401,
+          941
+        ],
+        "mrp_line": [
+          347,
+          555,
+          364,
+          735
+        ],
+        "net_qty_line": [
+          326,
+          555,
+          342,
+          628
+        ],
+        "footer": [
+          414,
+          544,
+          513,
+          910
+        ]
+      }
+    }
+  },
+  "A07_10pct_Niacinamide_Face_Serum.png": {
+    "artwork_code": "A07",
+    "filename": "A07_10pct_Niacinamide_Face_Serum.png",
+    "status": "AUTO_FAIL",
+    "extraction_source": "cached_extraction",
+    "checked_at": "2026-12-20T19:14:58.597758+00:00",
+    "matched_product_code": "P3",
+    "matched_product_name": "10% Niacinamide Face Serum",
+    "sku_match_confidence": 0.98,
+    "findings": [
+      {
+        "rule_id": "Rule 2.2",
+        "error_type": "PRODUCT_NAME_SPELLING",
+        "severity": "CRITICAL",
+        "panel": "FRONT",
+        "location": "Product title",
+        "bbox": [
+          228,
+          52,
+          322,
+          426
+        ],
+        "expected": "10% Niacinamide Face Serum",
+        "found": "10% Niacinamde Face Serum",
+        "detail": "Product name spelling/mismatch: found '10% Niacinamde Face Serum' instead of '10% Niacinamide Face Serum' (Rule 1.1, Rule 2.2)."
+      },
+      {
+        "rule_id": "Rule 2.2",
+        "error_type": "INGREDIENT_SPELLING",
+        "severity": "MAJOR",
+        "panel": "BACK",
+        "location": "Ingredients list",
+        "bbox": [
+          174,
+          544,
+          212,
+          912
+        ],
+        "expected": "Niacinamide",
+        "found": "Niacinamde",
+        "detail": "Ingredient spelling error: found 'Niacinamde' instead of 'Niacinamide' (Rule 2.2, Rule 1.11)."
+      },
+      {
+        "rule_id": "Rule 2.2",
+        "error_type": "HEADING_SPELLING",
+        "severity": "MAJOR",
+        "panel": "BACK",
+        "location": "Section heading",
+        "bbox": [
+          90,
+          544,
+          106,
+          622
+        ],
+        "expected": "DIRECTIONS",
+        "found": "DIRECTONS",
+        "detail": "Section heading spelling error: found 'DIRECTONS' instead of 'DIRECTIONS' (Rule 2.2)."
+      }
+    ],
+    "legibility": {
+      "ingredients_px": 13.0,
+      "mrp_px": 13.0,
+      "net_qty_px": 13.0,
+      "mrp_ratio": 1.0,
+      "net_qty_ratio": 1.0,
+      "mrp_too_small": false,
+      "net_qty_too_small": false,
+      "threshold": 0.8,
+      "ingredients_bbox_used": [
+        174,
+        544,
+        212,
+        912
+      ],
+      "mrp_bbox_used": [
+        347,
+        555,
+        364,
+        735
+      ],
+      "net_qty_bbox_used": [
+        326,
+        555,
+        342,
+        635
+      ],
+      "method": "bbox_horizontal_ink_projection"
+    },
+    "extracted": {
+      "product_name": "10% Niacinamde Face Serum",
+      "variant": "with Zinc",
+      "front_claims": [
+        "Helps reduce the look of pores",
+        "Controls excess oil",
+        "Fragrance free"
+      ],
+      "front_net_qty": "30 ml",
+      "back_headings": [
+        "DIRECTONS",
+        "INGREDIENTS",
+        "CAUTION"
+      ],
+      "directions_text": "Apply 2-3 drops on clean skin or scalp. Use daily. For external use only.",
+      "ingredients_list": [
+        "Aqua",
+        "Niacinamde",
+        "Zinc PCA",
+        "Glycerin",
+        "Pentylene Glycol",
+        "Xanthan Gum",
+        "Phenoxyethanol"
+      ],
+      "caution_text": "Do a patch test before use. Avoid contact with eyes. Keep out of reach of children. Store in a cool, dry place.",
+      "back_net_qty": "30 ml",
+      "mrp_raw": "MRP Rs 549.00",
+      "mrp_numeric": 549.0,
+      "has_inclusive_of_taxes": true,
+      "batch_no": "PGB2611A",
+      "mfg_date": "11/2026",
+      "expiry_date": "10/2028",
+      "manufacturer_details": "Manufactured by: Sunline Cosmetics Pvt. Ltd., Plot 14, MIDC Phase 2, Taloja, Raigad 410208, Maharashtra",
+      "mfg_licence_no": "MH/COS/2024/1187",
+      "customer_care": "care@example.com | 1800-000-0000 (Mon-Sat, 10am-6pm)",
+      "bboxes": {
+        "product_name": [
+          228,
+          52,
+          322,
+          426
+        ],
+        "claims": [
+          406,
+          52,
+          490,
+          276
+        ],
+        "front_net_qty": [
+          900,
+          52,
+          926,
+          110
+        ],
+        "back_headings": [
+          90,
+          544,
+          106,
+          622
+        ],
+        "ingredients_body": [
+          174,
+          544,
+          212,
+          912
+        ],
+        "declaration_box": [
+          309,
+          546,
+          441,
+          941
+        ],
+        "mrp_line": [
+          347,
+          555,
+          364,
+          735
+        ],
+        "net_qty_line": [
+          326,
+          555,
+          342,
+          635
+        ],
+        "footer": [
+          454,
+          544,
+          553,
+          910
+        ]
+      }
+    }
+  },
+  "A08_Hyaluronic_Moisturiser.png": {
+    "artwork_code": "A08",
+    "filename": "A08_Hyaluronic_Moisturiser.png",
+    "status": "AUTO_PASS",
+    "extraction_source": "cached_extraction",
+    "checked_at": "2026-12-20T19:14:58.613056+00:00",
+    "matched_product_code": "P6",
+    "matched_product_name": "Hyaluronic Moisturiser",
+    "sku_match_confidence": 1.0,
+    "findings": [],
+    "legibility": {
+      "ingredients_px": 13.0,
+      "mrp_px": 13.0,
+      "net_qty_px": 13.0,
+      "mrp_ratio": 1.0,
+      "net_qty_ratio": 1.0,
+      "mrp_too_small": false,
+      "net_qty_too_small": false,
+      "threshold": 0.8,
+      "ingredients_bbox_used": [
+        174,
+        544,
+        212,
+        932
+      ],
+      "mrp_bbox_used": [
+        347,
+        555,
+        364,
+        735
+      ],
+      "net_qty_bbox_used": [
+        326,
+        555,
+        342,
+        628
+      ],
+      "method": "bbox_horizontal_ink_projection"
+    },
+    "extracted": {
+      "product_name": "Hyaluronic Moisturiser",
+      "variant": "72-hour hydration",
+      "front_claims": [
+        "Long-lasting hydration",
+        "Lightweight gel-cream",
+        "Dermatologically tested"
+      ],
+      "front_net_qty": "50 g",
+      "back_headings": [
+        "DIRECTIONS",
+        "INGREDIENTS",
+        "CAUTION"
+      ],
+      "directions_text": "Apply 2-3 drops on clean skin or scalp. Use daily. For external use only.",
+      "ingredients_list": [
+        "Aqua",
+        "Glycerin",
+        "Sodium Hyaluronate",
+        "Squalane",
+        "Cetearyl Alcohol",
+        "Ceramide NP",
+        "Phenoxyethanol"
+      ],
+      "caution_text": "Do a patch test before use. Avoid contact with eyes. Keep out of reach of children. Store in a cool, dry place.",
+      "back_net_qty": "50 g",
+      "mrp_raw": "MRP Rs 449.00",
+      "mrp_numeric": 449.0,
+      "has_inclusive_of_taxes": true,
+      "batch_no": "PGB2611A",
+      "mfg_date": "11/2026",
+      "expiry_date": "10/2028",
+      "manufacturer_details": "Manufactured by: Sunline Cosmetics Pvt. Ltd., Plot 14, MIDC Phase 2, Taloja, Raigad 410208, Maharashtra",
+      "mfg_licence_no": "MH/COS/2024/1187",
+      "customer_care": "care@example.com | 1800-000-0000 (Mon-Sat, 10am-6pm)",
+      "bboxes": {
+        "product_name": [
+          228,
+          52,
+          272,
+          444
+        ],
+        "claims": [
+          354,
+          52,
+          438,
+          240
+        ],
+        "front_net_qty": [
+          900,
+          52,
+          926,
+          102
+        ],
+        "back_headings": [
+          90,
+          544,
+          106,
+          625
+        ],
+        "ingredients_body": [
+          174,
+          544,
+          212,
+          932
+        ],
+        "declaration_box": [
+          309,
+          546,
+          441,
+          941
+        ],
+        "mrp_line": [
+          347,
+          555,
+          364,
+          735
+        ],
+        "net_qty_line": [
+          326,
+          555,
+          342,
+          628
+        ],
+        "footer": [
+          454,
+          544,
+          553,
+          910
+        ]
+      }
+    }
+  },
+  "A09_Rosemary_Hair_Growth_Oil.png": {
+    "artwork_code": "A09",
+    "filename": "A09_Rosemary_Hair_Growth_Oil.png",
+    "status": "AUTO_FAIL",
+    "extraction_source": "cached_extraction",
+    "checked_at": "2026-12-20T19:14:58.632757+00:00",
+    "matched_product_code": "P2",
+    "matched_product_name": "Rosemary Hair Growth Oil",
+    "sku_match_confidence": 1.0,
+    "findings": [
+      {
+        "rule_id": "Rule 1.2",
+        "error_type": "WRONG_NET_QUANTITY_UNIT",
+        "severity": "CRITICAL",
+        "panel": "BOTH",
+        "location": "Net Qty declaration",
+        "bbox": [
+          326,
+          555,
+          342,
+          636
+        ],
+        "expected": "200 ml",
+        "found": "200 g",
+        "detail": "Wrong net quantity unit: found '200 g' (unit 'g') instead of '200 ml' (unit 'ml') (Rule 1.2)."
+      }
+    ],
+    "legibility": {
+      "ingredients_px": 13.0,
+      "mrp_px": 13.0,
+      "net_qty_px": 13.0,
+      "mrp_ratio": 1.0,
+      "net_qty_ratio": 1.0,
+      "mrp_too_small": false,
+      "net_qty_too_small": false,
+      "threshold": 0.8,
+      "ingredients_bbox_used": [
+        174,
+        544,
+        212,
+        940
+      ],
+      "mrp_bbox_used": [
+        347,
+        555,
+        364,
+        735
+      ],
+      "net_qty_bbox_used": [
+        326,
+        555,
+        342,
+        636
+      ],
+      "method": "bbox_horizontal_ink_projection"
+    },
+    "extracted": {
+      "product_name": "Rosemary Hair Growth Oil",
+      "variant": "with Biotin & Castor Oil",
+      "front_claims": [
+        "Nourishes the scalp",
+        "Reduces hair breakage",
+        "Non-greasy formula"
+      ],
+      "front_net_qty": "200 g",
+      "back_headings": [
+        "DIRECTIONS",
+        "INGREDIENTS",
+        "CAUTION"
+      ],
+      "directions_text": "Apply 2-3 drops on clean skin or scalp. Use daily. For external use only.",
+      "ingredients_list": [
+        "Ricinus Communis (Castor) Seed Oil",
+        "Rosmarinus Officinalis (Rosemary) Leaf Oil",
+        "Cocos Nucifera Oil",
+        "Biotin",
+        "Tocopherol"
+      ],
+      "caution_text": "Do a patch test before use. Avoid contact with eyes. Keep out of reach of children. Store in a cool, dry place.",
+      "back_net_qty": "200 g",
+      "mrp_raw": "MRP Rs 449.00",
+      "mrp_numeric": 449.0,
+      "has_inclusive_of_taxes": true,
+      "batch_no": "PGB2611A",
+      "mfg_date": "11/2026",
+      "expiry_date": "10/2028",
+      "manufacturer_details": "Manufactured by: Sunline Cosmetics Pvt. Ltd., Plot 14, MIDC Phase 2, Taloja, Raigad 410208, Maharashtra",
+      "mfg_licence_no": "MH/COS/2024/1187",
+      "customer_care": "care@example.com | 1800-000-0000 (Mon-Sat, 10am-6pm)",
+      "bboxes": {
+        "product_name": [
+          228,
+          52,
+          322,
+          440
+        ],
+        "claims": [
+          406,
+          52,
+          488,
+          240
+        ],
+        "front_net_qty": [
+          900,
+          52,
+          926,
+          112
+        ],
+        "back_headings": [
+          90,
+          544,
+          106,
+          625
+        ],
+        "ingredients_body": [
+          174,
+          544,
+          212,
+          940
+        ],
+        "declaration_box": [
+          309,
+          546,
+          441,
+          941
+        ],
+        "mrp_line": [
+          347,
+          555,
+          364,
+          735
+        ],
+        "net_qty_line": [
+          326,
+          555,
+          342,
+          636
+        ],
+        "footer": [
+          454,
+          544,
+          553,
+          910
+        ]
+      }
+    }
+  },
+  "A10_Korean_Rice_Face_Wash.png": {
+    "artwork_code": "A10",
+    "filename": "A10_Korean_Rice_Face_Wash.png",
+    "status": "AUTO_FAIL",
+    "extraction_source": "cached_extraction",
+    "checked_at": "2026-12-20T19:14:58.653636+00:00",
+    "matched_product_code": "P5",
+    "matched_product_name": "Korean Rice Face Wash",
+    "sku_match_confidence": 1.0,
+    "findings": [
+      {
+        "rule_id": "Rule 1.8",
+        "error_type": "MISSING_MANUFACTURER_DETAILS",
+        "severity": "CRITICAL",
+        "panel": "BACK",
+        "location": "Back panel footer",
+        "bbox": [
+          454,
+          544,
+          474,
+          895
+        ],
+        "expected": "Manufactured by: <Name>, <Full Address>, <6-digit PIN>",
+        "found": "(missing \u2014 'Marketed by' alone does not satisfy Rule 1.8)",
+        "detail": "Missing manufacturer name, full address, or 6-digit PIN code ('Marketed by' alone does not satisfy Rule 1.8)."
+      },
+      {
+        "rule_id": "Rule 1.9",
+        "error_type": "MISSING_MFG_LICENCE",
+        "severity": "CRITICAL",
+        "panel": "BACK",
+        "location": "Back panel footer",
+        "bbox": [
+          454,
+          544,
+          474,
+          895
+        ],
+        "expected": "Mfg. Lic. No.: <licence number>",
+        "found": "(missing)",
+        "detail": "Missing mandatory manufacturing licence number (Mfg. Lic. No.) (Rule 1.9)."
+      },
+      {
+        "rule_id": "Rule 1.10",
+        "error_type": "MISSING_CUSTOMER_CARE",
+        "severity": "CRITICAL",
+        "panel": "BACK",
+        "location": "Back panel footer",
+        "bbox": [
+          454,
+          544,
+          474,
+          895
+        ],
+        "expected": "Customer care email and/or phone number",
+        "found": "(missing)",
+        "detail": "Missing mandatory customer care contact details (email or phone) (Rule 1.10)."
+      }
+    ],
+    "legibility": {
+      "ingredients_px": 13.0,
+      "mrp_px": 13.0,
+      "net_qty_px": 13.0,
+      "mrp_ratio": 1.0,
+      "net_qty_ratio": 1.0,
+      "mrp_too_small": false,
+      "net_qty_too_small": false,
+      "threshold": 0.8,
+      "ingredients_bbox_used": [
+        174,
+        544,
+        212,
+        892
+      ],
+      "mrp_bbox_used": [
+        347,
+        555,
+        364,
+        735
+      ],
+      "net_qty_bbox_used": [
+        326,
+        555,
+        342,
+        642
+      ],
+      "method": "bbox_horizontal_ink_projection"
+    },
+    "extracted": {
+      "product_name": "Korean Rice Face Wash",
+      "variant": "with Rice Water",
+      "front_claims": [
+        "Gentle daily cleanser",
+        "Soap free",
+        "Leaves skin soft"
+      ],
+      "front_net_qty": "100 ml",
+      "back_headings": [
+        "DIRECTIONS",
+        "INGREDIENTS",
+        "CAUTION"
+      ],
+      "directions_text": "Apply 2-3 drops on clean skin or scalp. Use daily. For external use only.",
+      "ingredients_list": [
+        "Aqua",
+        "Sodium Cocoyl Glycinate",
+        "Oryza Sativa (Rice) Extract",
+        "Glycerin",
+        "Cocamidopropyl Betaine",
+        "Sodium Benzoate"
+      ],
+      "caution_text": "Do a patch test before use. Avoid contact with eyes. Keep out of reach of children. Store in a cool, dry place.",
+      "back_net_qty": "100 ml",
+      "mrp_raw": "MRP Rs 349.00",
+      "mrp_numeric": 349.0,
+      "has_inclusive_of_taxes": true,
+      "batch_no": "PGB2611A",
+      "mfg_date": "11/2026",
+      "expiry_date": "10/2028",
+      "manufacturer_details": null,
+      "mfg_licence_no": null,
+      "customer_care": null,
+      "bboxes": {
+        "product_name": [
+          228,
+          52,
+          272,
+          442
+        ],
+        "claims": [
+          354,
+          52,
+          438,
+          224
+        ],
+        "front_net_qty": [
+          900,
+          52,
+          926,
+          118
+        ],
+        "back_headings": [
+          90,
+          544,
+          106,
+          625
+        ],
+        "ingredients_body": [
+          174,
+          544,
+          212,
+          892
+        ],
+        "declaration_box": [
+          309,
+          546,
+          441,
+          941
+        ],
+        "mrp_line": [
+          347,
+          555,
+          364,
+          735
+        ],
+        "net_qty_line": [
+          326,
+          555,
+          342,
+          642
+        ],
+        "footer": [
+          454,
+          544,
+          474,
+          895
+        ]
+      }
+    }
+  },
+  "A11_Red_Vine_Face_Serum.png": {
+    "artwork_code": "A11",
+    "filename": "A11_Red_Vine_Face_Serum.png",
+    "status": "AUTO_FAIL",
+    "extraction_source": "cached_extraction",
+    "checked_at": "2026-12-20T19:14:58.668370+00:00",
+    "matched_product_code": "P1",
+    "matched_product_name": "Red Vine Face Serum",
+    "sku_match_confidence": 1.0,
+    "findings": [
+      {
+        "rule_id": "Rule 1.4",
+        "error_type": "MISSING_TAX_INCLUSIVE_TEXT",
+        "severity": "CRITICAL",
+        "panel": "BACK",
+        "location": "MRP line",
+        "bbox": [
+          351,
+          555,
+          360,
+          602
+        ],
+        "expected": "(Inclusive of all taxes)",
+        "found": "(missing next to MRP)",
+        "detail": "Missing '(Inclusive of all taxes)' text next to MRP (Rule 1.4)."
+      },
+      {
+        "rule_id": "Rule 2.1",
+        "error_type": "MRP_FONT_TOO_SMALL",
+        "severity": "CRITICAL",
+        "panel": "BACK",
+        "location": "MRP line",
+        "bbox": [
+          351,
+          555,
+          360,
+          602
+        ],
+        "expected": "At least ingredient text height (~13px)",
+        "found": "~5px (ratio 0.39)",
+        "detail": "MRP text height (~5px) is smaller than ingredient list text (~13px, ratio 0.39 < 0.80) (Rule 2.1)."
+      }
+    ],
+    "legibility": {
+      "ingredients_px": 13.0,
+      "mrp_px": 5.0,
+      "net_qty_px": 13.0,
+      "mrp_ratio": 0.385,
+      "net_qty_ratio": 1.0,
+      "mrp_too_small": true,
+      "net_qty_too_small": false,
+      "threshold": 0.8,
+      "ingredients_bbox_used": [
+        174,
+        544,
+        212,
+        912
+      ],
+      "mrp_bbox_used": [
+        351,
+        555,
+        360,
+        602
+      ],
+      "net_qty_bbox_used": [
+        326,
+        555,
+        342,
+        635
+      ],
+      "method": "bbox_horizontal_ink_projection"
+    },
+    "extracted": {
+      "product_name": "Red Vine Face Serum",
+      "variant": "with Resveratrol & Niacinamide",
+      "front_claims": [
+        "Boosts radiance",
+        "Lightweight, non-sticky",
+        "Suitable for all skin types"
+      ],
+      "front_net_qty": "30 ml",
+      "back_headings": [
+        "DIRECTIONS",
+        "INGREDIENTS",
+        "CAUTION"
+      ],
+      "directions_text": "Apply 2-3 drops on clean skin or scalp. Use daily. For external use only.",
+      "ingredients_list": [
+        "Aqua",
+        "Glycerin",
+        "Niacinamide",
+        "Vitis Vinifera (Red Vine) Extract",
+        "Resveratrol",
+        "Sodium Hyaluronate",
+        "Phenoxyethanol",
+        "Ethylhexylglycerin"
+      ],
+      "caution_text": "Do a patch test before use. Avoid contact with eyes. Keep out of reach of children. Store in a cool, dry place.",
+      "back_net_qty": "30 ml",
+      "mrp_raw": "MRP Rs 649.00",
+      "mrp_numeric": 649.0,
+      "has_inclusive_of_taxes": false,
+      "batch_no": "PGB2611A",
+      "mfg_date": "11/2026",
+      "expiry_date": "10/2028",
+      "manufacturer_details": "Manufactured by: Sunline Cosmetics Pvt. Ltd., Plot 14, MIDC Phase 2, Taloja, Raigad 410208, Maharashtra",
+      "mfg_licence_no": "MH/COS/2024/1187",
+      "customer_care": "care@example.com | 1800-000-0000 (Mon-Sat, 10am-6pm)",
+      "bboxes": {
+        "product_name": [
+          228,
+          52,
+          272,
+          412
+        ],
+        "claims": [
+          354,
+          52,
+          438,
+          250
+        ],
+        "front_net_qty": [
+          900,
+          52,
+          926,
+          110
+        ],
+        "back_headings": [
+          90,
+          544,
+          106,
+          625
+        ],
+        "ingredients_body": [
+          174,
+          544,
+          212,
+          912
+        ],
+        "declaration_box": [
+          309,
+          546,
+          438,
+          941
+        ],
+        "mrp_line": [
+          351,
+          555,
+          360,
+          602
+        ],
+        "net_qty_line": [
+          326,
+          555,
+          342,
+          635
+        ],
+        "footer": [
+          450,
+          544,
+          550,
+          910
+        ]
+      }
+    }
+  },
+  "A12_Vitamin_C_Day_Cream.png": {
+    "artwork_code": "A12",
+    "filename": "A12_Vitamin_C_Day_Cream.png",
+    "status": "AUTO_PASS",
+    "extraction_source": "cached_extraction",
+    "checked_at": "2026-12-20T19:14:58.688683+00:00",
+    "matched_product_code": "P8",
+    "matched_product_name": "Vitamin C Day Cream",
+    "sku_match_confidence": 1.0,
+    "findings": [],
+    "legibility": {
+      "ingredients_px": 13.0,
+      "mrp_px": 13.0,
+      "net_qty_px": 13.0,
+      "mrp_ratio": 1.0,
+      "net_qty_ratio": 1.0,
+      "mrp_too_small": false,
+      "net_qty_too_small": false,
+      "threshold": 0.8,
+      "ingredients_bbox_used": [
+        174,
+        544,
+        212,
+        912
+      ],
+      "mrp_bbox_used": [
+        347,
+        555,
+        364,
+        735
+      ],
+      "net_qty_bbox_used": [
+        326,
+        555,
+        342,
+        628
+      ],
+      "method": "bbox_horizontal_ink_projection"
+    },
+    "extracted": {
+      "product_name": "Vitamin C Day Cream",
+      "variant": "with Kakadu Plum",
+      "front_claims": [
+        "Brightens dull skin",
+        "Even-looking tone",
+        "For daily use"
+      ],
+      "front_net_qty": "50 g",
+      "back_headings": [
+        "DIRECTIONS",
+        "INGREDIENTS",
+        "CAUTION"
+      ],
+      "directions_text": "Apply 2-3 drops on clean skin or scalp. Use daily. For external use only.",
+      "ingredients_list": [
+        "Aqua",
+        "Glycerin",
+        "Ascorbyl Glucoside",
+        "Terminalia Ferdinandiana Fruit Extract",
+        "Cetearyl Alcohol",
+        "Tocopherol",
+        "Phenoxyethanol"
+      ],
+      "caution_text": "Do a patch test before use. Avoid contact with eyes. Keep out of reach of children. Store in a cool, dry place.",
+      "back_net_qty": "50 g",
+      "mrp_raw": "MRP Rs 499.00",
+      "mrp_numeric": 499.0,
+      "has_inclusive_of_taxes": true,
+      "batch_no": "PGB2611A",
+      "mfg_date": "11/2026",
+      "expiry_date": "10/2028",
+      "manufacturer_details": "Manufactured by: Sunline Cosmetics Pvt. Ltd., Plot 14, MIDC Phase 2, Taloja, Raigad 410208, Maharashtra",
+      "mfg_licence_no": "MH/COS/2024/1187",
+      "customer_care": "care@example.com | 1800-000-0000 (Mon-Sat, 10am-6pm)",
+      "bboxes": {
+        "product_name": [
+          228,
+          52,
+          272,
+          412
+        ],
+        "claims": [
+          354,
+          52,
+          438,
+          220
+        ],
+        "front_net_qty": [
+          900,
+          52,
+          926,
+          102
+        ],
+        "back_headings": [
+          90,
+          544,
+          106,
+          625
+        ],
+        "ingredients_body": [
+          174,
+          544,
+          212,
+          912
+        ],
+        "declaration_box": [
+          309,
+          546,
+          441,
+          941
+        ],
+        "mrp_line": [
+          347,
+          555,
+          364,
+          735
+        ],
+        "net_qty_line": [
+          326,
+          555,
+          342,
+          628
+        ],
+        "footer": [
+          454,
+          544,
+          553,
+          910
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+artwork,error_type,detail
+A01,NONE,"All mandatory declarations, legibility, and claims checks passed"
+A02,MRP_MISMATCH,MRP mismatch: found 'MRP Rs 499.00' (Rs 499.00) instead of product master MRP Rs 449.00 (Rule 1.3).
+A03,MISSING_NET_QUANTITY,Net quantity is missing from the artwork; expected '30 ml' (Rule 1.2).
+A04,PROHIBITED_MEDICAL_CLAIM,Prohibited medical/therapeutic claim 'Cures hair fall in 2 weeks' contains banned term 'cure/cures' (Rule 3.2).
+A04,PROHIBITED_ABSOLUTE_CLAIM,Prohibited absolute/guarantee claim '100% guaranteed results' contains banned term '100%' (Rule 3.3).
+A05,MISSING_INGREDIENT,Missing ingredient 'Ascorbyl Glucoside' from back panel ingredient list (Rule 1.11).
+A06,MISSING_BATCH_NUMBER,Missing mandatory 'Batch No.' declaration in the back panel declaration box (Rule 1.5).
+A06,MISSING_EXPIRY_DATE,Missing 'Use before' or 'Expiry' date with month and year (Rule 1.7).
+A07,PRODUCT_NAME_SPELLING,"Product name spelling/mismatch: found '10% Niacinamde Face Serum' instead of '10% Niacinamide Face Serum' (Rule 1.1, Rule 2.2)."
+A07,INGREDIENT_SPELLING,"Ingredient spelling error: found 'Niacinamde' instead of 'Niacinamide' (Rule 2.2, Rule 1.11)."
+A07,HEADING_SPELLING,Section heading spelling error: found 'DIRECTONS' instead of 'DIRECTIONS' (Rule 2.2).
+A08,NONE,"All mandatory declarations, legibility, and claims checks passed"
+A09,WRONG_NET_QUANTITY_UNIT,Wrong net quantity unit: found '200 g' (unit 'g') instead of '200 ml' (unit 'ml') (Rule 1.2).
+A10,MISSING_MANUFACTURER_DETAILS,"Missing manufacturer name, full address, or 6-digit PIN code ('Marketed by' alone does not satisfy Rule 1.8)."
+A10,MISSING_MFG_LICENCE,Missing mandatory manufacturing licence number (Mfg. Lic. No.) (Rule 1.9).
+A10,MISSING_CUSTOMER_CARE,Missing mandatory customer care contact details (email or phone) (Rule 1.10).
+A11,MISSING_TAX_INCLUSIVE_TEXT,Missing '(Inclusive of all taxes)' text next to MRP (Rule 1.4).
+A11,MRP_FONT_TOO_SMALL,"MRP text height (~5px) is smaller than ingredient list text (~13px, ratio 0.39 < 0.80) (Rule 2.1)."
+A12,NONE,"All mandatory declarations, legibility, and claims checks passed"
