@@ -1,15 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import {
-  CheckCircle2,
-  XCircle,
-  Lock,
-  ShieldCheck,
-  AlertCircle,
-  Send,
-  Clock,
-} from "lucide-react";
 import { apiRequest } from "@/lib/api";
 import {
   WORKFLOW_STEPS,
@@ -49,14 +40,14 @@ export function WorkflowTab({
 
   const lockReason = !isReviewable
     ? version.workflow_status === "READY_TO_PRINT"
-      ? "This version is finalized as READY_TO_PRINT."
+      ? "Finalized as READY_TO_PRINT."
       : version.workflow_status === "SUPERSEDED"
       ? "Superseded by a newer READY_TO_PRINT version."
       : "Rejected (CHANGES_REQUESTED). Upload a new version (v2+) to restart at Step 1."
     : isUploader
-    ? `Self-approval blocked: ${activeUser?.name} uploaded this version. Rule 4 forbids approving your own upload.`
+    ? `Self-approval blocked: ${activeUser?.name} uploaded this version (Rule 4).`
     : !isMatchingRole
-    ? `Waiting on ${requiredStep?.label} (${requiredStep?.role}). Acting user ${activeUser?.name} has role ${activeUser?.role}.`
+    ? `Waiting on ${requiredStep?.label} (${requiredStep?.role}). Acting as ${activeUser?.name} (${activeUser?.role}).`
     : null;
 
   const handleAction = async (action: "approve" | "reject") => {
@@ -89,36 +80,29 @@ export function WorkflowTab({
   };
 
   return (
-    <div className="space-y-3.5 min-w-0">
-      {/* Vertical 5-step timeline */}
+    <div className="min-w-0 space-y-3.5">
+      {/* Vertical 5-step timeline (Zero decorative icons) */}
       <div className="rounded-xl border border-hairline bg-surface p-4 shadow-card">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3">
-          <h3 className="text-[11px] font-semibold uppercase tracking-wider text-secondary">
+          <h3 className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted">
             5-Step Approval Timeline
           </h3>
           {version.workflow_status === "READY_TO_PRINT" ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-accent px-2.5 py-0.5 text-[10px] font-semibold text-accent-fg">
-              <ShieldCheck className="h-3 w-3" />
-              Final · Ready to Print
+            <span className="rounded-full bg-accent px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.04em] text-accent-fg">
+              Final · Ready
             </span>
           ) : version.waiting_on_role ? (
             <span
-              className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-medium"
-              style={{
-                backgroundColor: "var(--info-soft)",
-                color: "var(--info)",
-              }}
+              className="rounded-full px-2.5 py-0.5 font-mono text-[10px] font-medium tabular-nums"
+              style={{ backgroundColor: "var(--info-soft)", color: "var(--info)" }}
             >
-              <Clock className="h-3 w-3" />
-              Waiting on: {formatRoleLabel(version.waiting_on_role)} ·{" "}
-              <span className="tabular-nums">
-                {formatDuration(version.waiting_seconds)}
-              </span>
+              Wait · {formatRoleLabel(version.waiting_on_role)} ·{" "}
+              {formatDuration(version.waiting_seconds)}
             </span>
           ) : null}
         </div>
 
-        <ol className="mt-4 space-y-2.5">
+        <ol className="mt-3.5 space-y-2">
           {WORKFLOW_STEPS.map((step) => {
             const reviewsForStep = (version.reviews || []).filter(
               (r) => r.step_number === step.num
@@ -157,30 +141,34 @@ export function WorkflowTab({
                     : "var(--bg-subtle)",
                 }}
               >
-                <div className="mt-0.5 shrink-0">
-                  {isRejected ? (
-                    <XCircle className="h-5 w-5" style={{ color: "var(--warn)" }} />
-                  ) : isApproved ? (
-                    <CheckCircle2 className="h-5 w-5" style={{ color: "var(--pass)" }} />
-                  ) : isCurrent ? (
-                    <div
-                      className="flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold text-white"
-                      style={{ backgroundColor: "var(--info)" }}
-                    >
-                      {step.num}
-                    </div>
-                  ) : (
-                    <div className="flex h-5 w-5 items-center justify-center rounded-full border border-hairline bg-surface font-mono text-[10px] font-semibold text-muted">
-                      {step.num}
-                    </div>
-                  )}
+                <div
+                  className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-mono text-[10px] font-semibold"
+                  style={{
+                    backgroundColor: isRejected
+                      ? "var(--warn)"
+                      : isApproved
+                      ? "var(--pass)"
+                      : isCurrent
+                      ? "var(--info)"
+                      : "var(--bg-surface)",
+                    color:
+                      isRejected || isApproved || isCurrent
+                        ? "#ffffff"
+                        : "var(--text-muted)",
+                    border:
+                      isRejected || isApproved || isCurrent
+                        ? "none"
+                        : "1px solid var(--border-hairline)",
+                  }}
+                >
+                  0{step.num}
                 </div>
 
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center justify-between gap-1.5">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-xs font-semibold text-primary">
-                        {step.num}. {step.label}
+                      <span className="text-[13px] font-semibold text-primary">
+                        {step.label}
                       </span>
                       <span className="font-mono text-[10px] text-muted">
                         {step.role}
@@ -198,12 +186,12 @@ export function WorkflowTab({
                   </div>
 
                   {latestReview ? (
-                    <div className="mt-1.5 text-xs text-secondary">
+                    <div className="mt-1.5 text-[12px] text-secondary">
                       <span className="font-medium text-primary">
                         {latestReview.reviewer_name}
                       </span>{" "}
                       <span
-                        className="font-semibold"
+                        className="font-mono text-[10px] font-semibold uppercase"
                         style={{
                           color:
                             latestReview.decision === "APPROVED"
@@ -211,13 +199,13 @@ export function WorkflowTab({
                               : "var(--warn)",
                         }}
                       >
-                        {latestReview.decision.toLowerCase()}
+                        {latestReview.decision}
                       </span>{" "}
                       <span className="font-mono text-[10px] tabular-nums text-muted">
                         · {formatTimestamp(latestReview.decided_at)}
                       </span>
                       {latestReview.comment && (
-                        <p className="mt-1.5 rounded-lg border border-hairline bg-surface px-2.5 py-1.5 text-[11px] italic text-secondary break-words">
+                        <p className="mt-1.5 rounded-lg border border-hairline bg-surface px-2.5 py-1.5 text-[12px] italic text-secondary break-words">
                           “{latestReview.comment}”
                         </p>
                       )}
@@ -239,13 +227,12 @@ export function WorkflowTab({
       {/* Inline Decision Controls */}
       <div className="rounded-xl border border-hairline bg-surface p-4 shadow-card">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h4 className="text-[11px] font-semibold uppercase tracking-wider text-secondary">
+          <h4 className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted">
             Acting as{" "}
-            <span className="text-accent">{activeUser?.name ?? "User"}</span>
+            <span className="text-primary">{activeUser?.name ?? "User"}</span>
           </h4>
           {lockReason && (
-            <span className="inline-flex items-center gap-1 rounded bg-subtle px-2 py-0.5 text-[10px] font-medium text-muted">
-              <Lock className="h-3 w-3" />
+            <span className="rounded bg-subtle px-2 py-0.5 font-mono text-[10px] font-medium text-muted">
               RBAC Guarded
             </span>
           )}
@@ -253,25 +240,20 @@ export function WorkflowTab({
 
         {lockReason && (
           <div
-            className="mt-2.5 flex items-start gap-2 rounded-lg border p-2.5 text-xs"
+            className="mt-2.5 rounded-lg border p-2.5 text-[12px] leading-relaxed text-primary"
             style={{
               backgroundColor: "var(--warn-soft)",
               borderColor: "var(--warn)",
-              color: "var(--text-primary)",
             }}
           >
-            <Lock
-              className="mt-0.5 h-3.5 w-3.5 shrink-0"
-              style={{ color: "var(--warn)" }}
-            />
-            <span className="leading-relaxed">{lockReason}</span>
+            {lockReason}
           </div>
         )}
 
         <div className="mt-3">
           <label
             htmlFor="review-comment"
-            className="mb-1 block text-xs font-medium text-secondary"
+            className="mb-1 block text-[12px] font-medium text-secondary"
           >
             Review Comment{" "}
             <span className="text-caption">
@@ -284,13 +266,13 @@ export function WorkflowTab({
             value={comment}
             onChange={(e) => setComment(e.target.value)}
             placeholder="Add decision context or specify required fixes…"
-            className="w-full rounded-lg border border-hairline bg-subtle/40 px-3 py-2 text-xs text-primary placeholder:text-caption focus:border-accent focus:bg-surface focus:outline-none focus:ring-2 focus:ring-accent/15"
+            className="w-full rounded-lg border border-hairline bg-subtle/40 px-3 py-2 text-[13px] text-primary placeholder:text-caption focus:border-accent focus:bg-surface focus:outline-none focus:ring-1 focus:ring-accent/40"
           />
         </div>
 
         {feedback && (
           <div
-            className="mt-2.5 flex items-start gap-2 rounded-lg border p-2.5 text-xs"
+            className="mt-2.5 rounded-lg border p-2.5 text-[12px] break-words"
             style={{
               backgroundColor:
                 feedback.type === "error"
@@ -302,12 +284,7 @@ export function WorkflowTab({
                 feedback.type === "error" ? "var(--danger)" : "var(--pass)",
             }}
           >
-            {feedback.type === "error" ? (
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-            ) : (
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
-            )}
-            <span className="break-words">{feedback.text}</span>
+            {feedback.text}
           </div>
         )}
 
@@ -316,13 +293,12 @@ export function WorkflowTab({
             type="button"
             disabled={busy}
             onClick={() => handleAction("approve")}
-            className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-4 text-xs font-semibold transition-colors disabled:opacity-60 ${
+            className={`min-h-[40px] rounded-full px-4 text-[12px] font-semibold transition-colors disabled:opacity-60 ${
               canApproveNow
                 ? "bg-accent text-accent-fg hover:bg-accent-hover"
                 : "border border-hairline bg-subtle text-secondary hover:bg-surface hover:text-primary"
             }`}
           >
-            <Send className="h-3.5 w-3.5" />
             {canApproveNow
               ? `Approve Step ${requiredStep?.num}`
               : "Test Guard: Try Approve"}
@@ -332,7 +308,7 @@ export function WorkflowTab({
             type="button"
             disabled={busy}
             onClick={() => handleAction("reject")}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border px-4 text-xs font-semibold transition-colors disabled:opacity-60"
+            className="min-h-[40px] rounded-full border px-4 text-[12px] font-semibold transition-colors disabled:opacity-60"
             style={
               canApproveNow
                 ? {
@@ -347,13 +323,11 @@ export function WorkflowTab({
                   }
             }
           >
-            <XCircle className="h-3.5 w-3.5" />
-            {canApproveNow ? "Reject & Return to Design" : "Test Guard: Try Reject"}
+            {canApproveNow ? "Reject & Return" : "Test Guard: Try Reject"}
           </button>
         </div>
         <p className="mt-2 text-[10px] text-muted">
-          All guards are enforced server-side (HTTP 403 for wrong role/self-approval,
-          HTTP 400 for empty rejection comment).
+          Enforced server-side (HTTP 403 wrong role/self-approval, HTTP 400 empty comment).
         </p>
       </div>
     </div>

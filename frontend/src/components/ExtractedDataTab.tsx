@@ -1,6 +1,5 @@
 "use client";
 
-import { CheckCircle2, XCircle, Minus } from "lucide-react";
 import type { ArtworkVersion, ProductMaster } from "@/lib/types";
 
 function strVal(v: unknown): string {
@@ -37,7 +36,7 @@ export function ExtractedDataTab({
         : "info",
     },
     {
-      field: "Net Qty (Front / Back)",
+      field: "Net Qty (F/B)",
       masterVal: master?.net_quantity || "—",
       extractedVal: `${strVal(ex.front_net_qty)} / ${strVal(ex.back_net_qty)}`,
       status: master
@@ -60,60 +59,61 @@ export function ExtractedDataTab({
         : "info",
     },
     {
-      field: "Inclusive of Taxes",
-      masterVal: "Required next to MRP",
+      field: "Tax Text",
+      masterVal: "Inclusive of all taxes",
       extractedVal: strVal(ex.has_inclusive_of_taxes),
       status: ex.has_inclusive_of_taxes ? "pass" : "fail",
     },
     {
       field: "Batch No.",
-      masterVal: "Mandatory (Rule 1.5)",
+      masterVal: "Mandatory (R1.5)",
       extractedVal: strVal(ex.batch_no),
       status: ex.batch_no ? "pass" : "fail",
     },
     {
       field: "Mfg. Date",
-      masterVal: "Month & Year (Rule 1.6)",
+      masterVal: "Month / Year (R1.6)",
       extractedVal: strVal(ex.mfg_date),
       status: ex.mfg_date ? "pass" : "fail",
     },
     {
-      field: "Expiry / Use before",
-      masterVal: "After Mfg. Date (Rule 1.7)",
+      field: "Expiry Date",
+      masterVal: "After Mfg. Date (R1.7)",
       extractedVal: strVal(ex.expiry_date),
       status: ex.expiry_date ? "pass" : "fail",
     },
     {
-      field: "Manufacturer Details",
-      masterVal: "Name, Address & 6-digit PIN",
+      field: "Manufacturer",
+      masterVal: "Name, Address, 6-digit PIN",
       extractedVal: strVal(ex.manufacturer_details),
       status: ex.manufacturer_details ? "pass" : "fail",
     },
     {
-      field: "Mfg. Licence No.",
-      masterVal: "Mandatory (Rule 1.9)",
+      field: "Mfg. Licence",
+      masterVal: "Mandatory (R1.9)",
       extractedVal: strVal(ex.mfg_licence_no),
       status: ex.mfg_licence_no ? "pass" : "fail",
     },
     {
       field: "Customer Care",
-      masterVal: "Email / Phone (Rule 1.10)",
+      masterVal: "Email / Phone (R1.10)",
       extractedVal: strVal(ex.customer_care),
       status: ex.customer_care ? "pass" : "fail",
     },
     {
-      field: "Section Headings",
+      field: "Headings",
       masterVal: "DIRECTIONS, INGREDIENTS, CAUTION",
       extractedVal: strVal(ex.back_headings),
-      status: Array.isArray(ex.back_headings) &&
+      status:
+        Array.isArray(ex.back_headings) &&
         ["DIRECTIONS", "INGREDIENTS", "CAUTION"].every((h) =>
           (ex.back_headings as string[]).map((x) => x.toUpperCase()).includes(h)
         )
-        ? "pass"
-        : "fail",
+          ? "pass"
+          : "fail",
     },
     {
-      field: "Ingredients (INCI)",
+      field: "Ingredients",
       masterVal: master ? master.ingredients_in_order.join(", ") : "—",
       extractedVal: strVal(ex.ingredients_list),
       status:
@@ -138,7 +138,7 @@ export function ExtractedDataTab({
     },
     {
       field: "OpenCV MRP Ratio",
-      masterVal: `≥ ${(leg.threshold ?? 0.8).toFixed(2)}× ingredients`,
+      masterVal: `≥ ${(leg.threshold ?? 0.8).toFixed(2)}× base`,
       extractedVal:
         leg.mrp_px != null && leg.ingredients_px != null && leg.mrp_ratio != null
           ? `${leg.mrp_px}px / ${leg.ingredients_px}px (${leg.mrp_ratio.toFixed(2)}×)`
@@ -146,8 +146,8 @@ export function ExtractedDataTab({
       status: leg.mrp_too_small ? "fail" : leg.mrp_ratio != null ? "pass" : "info",
     },
     {
-      field: "OpenCV Net Qty Ratio",
-      masterVal: `≥ ${(leg.threshold ?? 0.8).toFixed(2)}× ingredients`,
+      field: "OpenCV Net Ratio",
+      masterVal: `≥ ${(leg.threshold ?? 0.8).toFixed(2)}× base`,
       extractedVal:
         leg.net_qty_px != null &&
         leg.ingredients_px != null &&
@@ -163,11 +163,11 @@ export function ExtractedDataTab({
   ];
 
   return (
-    <div className="space-y-3 min-w-0">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-hairline bg-surface px-3.5 py-2.5 text-xs">
-        <span className="font-medium text-secondary">
-          Extraction Source:{" "}
-          <span className="font-mono font-semibold text-primary">
+    <div className="min-w-0 space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-hairline bg-surface px-3.5 py-2.5 text-[12px]">
+        <span className="text-muted">
+          Source ·{" "}
+          <span className="font-mono font-medium text-primary">
             {version.extraction_source === "gemini_vision"
               ? "Live Gemini Vision"
               : "Seeded Extraction"}
@@ -175,20 +175,20 @@ export function ExtractedDataTab({
         </span>
         {version.sku_match_confidence != null && (
           <span className="rounded bg-accent-soft px-2 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-accent">
-            SKU Confidence {(version.sku_match_confidence * 100).toFixed(0)}%
+            Match {(version.sku_match_confidence * 100).toFixed(0)}%
           </span>
         )}
       </div>
 
       <div className="overflow-hidden rounded-xl border border-hairline bg-surface shadow-card">
         <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left text-xs">
+          <table className="w-full border-collapse text-left text-[12px]">
             <thead>
-              <tr className="border-b border-hairline bg-subtle/70 text-[10px] font-semibold uppercase tracking-wider text-muted">
+              <tr className="border-b border-hairline bg-subtle/70 text-[10px] font-medium uppercase tracking-[0.12em] text-muted">
                 <th className="px-3 py-2.5">Field</th>
-                <th className="px-3 py-2.5">Product Master</th>
+                <th className="px-3 py-2.5">Master</th>
                 <th className="px-3 py-2.5">Extracted</th>
-                <th className="px-3 py-2.5 text-right">Status</th>
+                <th className="px-3 py-2.5 text-right">State</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-hairline">
@@ -197,25 +197,35 @@ export function ExtractedDataTab({
                   <td className="px-3 py-2.5 font-medium text-primary whitespace-nowrap">
                     {r.field}
                   </td>
-                  <td className="px-3 py-2.5 text-muted break-words max-w-[180px]">
+                  <td className="max-w-[160px] px-3 py-2.5 text-muted break-words">
                     {r.masterVal}
                   </td>
-                  <td className="px-3 py-2.5 font-mono text-[11px] text-primary break-words max-w-[200px]">
+                  <td className="max-w-[190px] px-3 py-2.5 font-mono text-[11px] text-primary break-words">
                     {r.extractedVal}
                   </td>
                   <td className="px-3 py-2.5 text-right whitespace-nowrap">
                     {r.status === "pass" ? (
-                      <CheckCircle2
-                        className="ml-auto h-4 w-4"
-                        style={{ color: "var(--pass)" }}
-                      />
+                      <span
+                        className="rounded px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase"
+                        style={{
+                          backgroundColor: "var(--pass-soft)",
+                          color: "var(--pass)",
+                        }}
+                      >
+                        Pass
+                      </span>
                     ) : r.status === "fail" ? (
-                      <XCircle
-                        className="ml-auto h-4 w-4"
-                        style={{ color: "var(--danger)" }}
-                      />
+                      <span
+                        className="rounded px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase"
+                        style={{
+                          backgroundColor: "var(--danger-soft)",
+                          color: "var(--danger)",
+                        }}
+                      >
+                        Fail
+                      </span>
                     ) : (
-                      <Minus className="ml-auto h-4 w-4 text-caption" />
+                      <span className="font-mono text-[10px] text-caption">—</span>
                     )}
                   </td>
                 </tr>

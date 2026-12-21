@@ -1,13 +1,5 @@
 "use client";
 
-import {
-  CheckCircle2,
-  AlertTriangle,
-  XCircle,
-  Clock,
-  Layers,
-  ShieldCheck,
-} from "lucide-react";
 import { WORKFLOW_STEPS } from "@/lib/format";
 
 export function AutoCheckBadge({
@@ -22,29 +14,27 @@ export function AutoCheckBadge({
   if (status === "AUTO_PASS" || issueCount === 0) {
     return (
       <span
-        className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium whitespace-nowrap"
-        style={{
-          backgroundColor: "var(--pass-soft)",
-          color: "var(--pass)",
-        }}
+        className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 font-mono text-[10px] font-medium tabular-nums whitespace-nowrap"
+        style={{ backgroundColor: "var(--pass-soft)", color: "var(--pass)" }}
       >
-        <CheckCircle2 className="h-3 w-3 shrink-0" />
-        {compact ? "Clean" : "Clean · 0"}
+        <span
+          className="h-1.5 w-1.5 shrink-0 rounded-full"
+          style={{ backgroundColor: "var(--pass)" }}
+        />
+        {compact ? "Clean" : "0 Defects"}
       </span>
     );
   }
   return (
     <span
-      className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium whitespace-nowrap"
-      style={{
-        backgroundColor: "var(--danger-soft)",
-        color: "var(--danger)",
-      }}
+      className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 font-mono text-[10px] font-medium tabular-nums whitespace-nowrap"
+      style={{ backgroundColor: "var(--danger-soft)", color: "var(--danger)" }}
     >
-      <AlertTriangle className="h-3 w-3 shrink-0" />
-      <span className="tabular-nums">
-        {issueCount} {issueCount === 1 ? "Error" : "Errors"}
-      </span>
+      <span
+        className="h-1.5 w-1.5 shrink-0 rounded-full"
+        style={{ backgroundColor: "var(--danger)" }}
+      />
+      {issueCount} {issueCount === 1 ? "Defect" : "Defects"}
     </span>
   );
 }
@@ -59,41 +49,41 @@ export function WorkflowBadge({
   switch (status) {
     case "READY_TO_PRINT":
       return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-semibold text-accent-fg whitespace-nowrap">
-          <ShieldCheck className="h-3 w-3 shrink-0" />
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-accent px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.04em] text-accent-fg whitespace-nowrap">
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent-fg/80" />
           {labelOverride || "Ready to Print"}
         </span>
       );
     case "CHANGES_REQUESTED":
       return (
         <span
-          className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap"
-          style={{
-            backgroundColor: "var(--warn-soft)",
-            color: "var(--warn)",
-          }}
+          className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.04em] whitespace-nowrap"
+          style={{ backgroundColor: "var(--warn-soft)", color: "var(--warn)" }}
         >
-          <XCircle className="h-3 w-3 shrink-0" />
-          {labelOverride || "Needs Fix"}
+          <span
+            className="h-1.5 w-1.5 shrink-0 rounded-full"
+            style={{ backgroundColor: "var(--warn)" }}
+          />
+          {labelOverride || "Changes Req"}
         </span>
       );
     case "SUPERSEDED":
       return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-subtle px-2.5 py-0.5 text-[11px] font-medium text-muted ring-1 ring-inset ring-hairline whitespace-nowrap">
-          <Layers className="h-3 w-3 shrink-0" />
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-subtle px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-[0.04em] text-muted ring-1 ring-inset ring-hairline whitespace-nowrap">
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-caption" />
           {labelOverride || "Superseded"}
         </span>
       );
     default:
       return (
         <span
-          className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap"
-          style={{
-            backgroundColor: "var(--info-soft)",
-            color: "var(--info)",
-          }}
+          className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.04em] whitespace-nowrap"
+          style={{ backgroundColor: "var(--info-soft)", color: "var(--info)" }}
         >
-          <Clock className="h-3 w-3 shrink-0" />
+          <span
+            className="h-1.5 w-1.5 shrink-0 rounded-full"
+            style={{ backgroundColor: "var(--info)" }}
+          />
           {labelOverride || "In Review"}
         </span>
       );
@@ -104,17 +94,18 @@ export function StepDots({
   completedSteps,
   workflowStatus,
   showCount = true,
+  variant = "dots",
 }: {
   completedSteps: number;
   workflowStatus: string;
   showCount?: boolean;
+  variant?: "dots" | "bars";
 }) {
+  const doneTotal = workflowStatus === "READY_TO_PRINT" ? 5 : completedSteps;
   return (
     <div
-      className="inline-flex items-center gap-1.5"
-      aria-label={`${
-        workflowStatus === "READY_TO_PRINT" ? 5 : completedSteps
-      } of 5 approvals complete`}
+      className="inline-flex items-center gap-2"
+      aria-label={`${doneTotal} of 5 approvals complete`}
     >
       <div className="flex items-center gap-1">
         {WORKFLOW_STEPS.map((step) => {
@@ -142,11 +133,18 @@ export function StepDots({
             ? "Waiting here"
             : "Pending";
 
-          return (
+          return variant === "bars" ? (
             <span
               key={step.num}
-              title={`Step ${step.num} · ${step.label}: ${stateText}`}
-              className={`h-2 w-2 rounded-full transition-colors ${
+              title={`Step 0${step.num} · ${step.label}: ${stateText}`}
+              className="h-[3px] w-4 rounded-full transition-colors"
+              style={{ backgroundColor: bg }}
+            />
+          ) : (
+            <span
+              key={step.num}
+              title={`Step 0${step.num} · ${step.label}: ${stateText}`}
+              className={`h-1.5 w-1.5 rounded-full transition-colors ${
                 isCurrent ? "ring-2 ring-info/30" : ""
               }`}
               style={{ backgroundColor: bg }}
@@ -155,8 +153,8 @@ export function StepDots({
         })}
       </div>
       {showCount && (
-        <span className="font-mono text-[11px] font-medium tabular-nums text-muted">
-          {workflowStatus === "READY_TO_PRINT" ? "5/5" : `${completedSteps}/5`}
+        <span className="font-mono text-[10px] font-medium tabular-nums text-muted">
+          {doneTotal}/5
         </span>
       )}
     </div>

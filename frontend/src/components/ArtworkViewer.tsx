@@ -1,17 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import {
-  ZoomIn,
-  ZoomOut,
-  Eye,
-  EyeOff,
-  Columns2,
-  SlidersHorizontal,
-  CheckCircle2,
-  AlertTriangle,
-  Move,
-} from "lucide-react";
+import { Plus, Minus } from "lucide-react";
 import { resolveAssetUrl } from "@/lib/api";
 import type { ArtworkVersion, Finding } from "@/lib/types";
 
@@ -39,18 +29,24 @@ export function ArtworkViewer({
   const [showBoxes, setShowBoxes] = useState(true);
   const [compareStyle, setCompareStyle] = useState<CompareStyle>("side-by-side");
   const [sliderPct, setSliderPct] = useState(50);
+  const [scanPulseKey, setScanPulseKey] = useState(0);
   const sliderRef = useRef<HTMLDivElement>(null);
   const draggingSlider = useRef(false);
 
   const findings = version.check_findings || [];
 
-  // Reset pan when switching version or panel focus
   useEffect(() => {
     setPan({ x: 0, y: 0 });
     if (panelFocus === "full") setZoom(1);
+    setScanPulseKey((k) => k + 1);
   }, [version.id, panelFocus]);
 
-  // Compute version diff
+  useEffect(() => {
+    if (selectedFindingIdx !== null) {
+      setScanPulseKey((k) => k + 1);
+    }
+  }, [selectedFindingIdx]);
+
   const prevSet = new Set(
     (previousVersion?.check_findings || []).map((f) => `${f.error_type}|${f.found}`)
   );
@@ -65,8 +61,7 @@ export function ArtworkViewer({
   const handlePanelFocus = (next: PanelFocus) => {
     setPanelFocus(next);
     setPan({ x: 0, y: 0 });
-    if (next === "full") setZoom(1);
-    else setZoom(1.0);
+    setZoom(1);
   };
 
   const handleCanvasPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -130,13 +125,29 @@ export function ArtworkViewer({
             width: `${width}%`,
             height: `${height}%`,
             borderColor: accentColor,
-            backgroundColor: isSelected ? softBg : "rgba(220, 38, 38, 0.06)",
-            boxShadow: isSelected ? `0 0 0 4px ${softBg}` : undefined,
+            backgroundColor: isSelected ? softBg : "rgba(220, 38, 38, 0.05)",
+            boxShadow: isSelected ? `0 0 0 3px ${softBg}` : undefined,
           }}
-          className={`pointer-events-none absolute rounded-[4px] border-2 transition-all ${
+          className={`pointer-events-none absolute overflow-visible rounded-[4px] border-2 transition-all ${
             isSelected ? "z-20" : "z-10"
           }`}
         >
+          {/* Optical scan shimmer across active bounding box */}
+          {isSelected && (
+            <div
+              key={`shimmer-${scanPulseKey}`}
+              className="pointer-events-none absolute inset-0 overflow-hidden rounded-[2px]"
+            >
+              <div
+                className="optical-box-shimmer h-full w-full"
+                style={{
+                  background: `linear-gradient(90deg, transparent, ${accentColor}, transparent)`,
+                  opacity: 0.35,
+                }}
+              />
+            </div>
+          )}
+
           <button
             type="button"
             data-finding-pin={idx + 1}
@@ -147,9 +158,12 @@ export function ArtworkViewer({
               backgroundColor: accentColor,
               left: `${-10 + stackIdx * 24}px`,
               top: "-11px",
+              ["--pin-ring-color" as string]: isCritical
+                ? "rgba(220, 38, 38, 0.5)"
+                : "rgba(217, 119, 6, 0.5)",
             }}
             className={`pointer-events-auto absolute flex h-5 min-w-[20px] items-center justify-center rounded-full px-1 font-mono text-[10px] font-bold text-white shadow-sm transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-              isSelected ? "scale-110 ring-2 ring-white/90" : ""
+              isSelected ? "pin-ring-pulse scale-110 ring-2 ring-surface" : ""
             }`}
           >
             {idx + 1}
@@ -159,18 +173,16 @@ export function ArtworkViewer({
     });
   };
 
-  // Transform class for full / front / back view
   const imageWidthClass =
     panelFocus === "full" ? "w-full" : "w-[200%] max-w-none";
   const baseShiftX = panelFocus === "back" ? "-50%" : "0%";
 
   return (
-    <div className="space-y-3 min-w-0">
-      {/* Studio Floating Toolbar */}
+    <div className="min-w-0 space-y-3">
+      {/* Studio Floating Toolbar (Only allowed +/- zoom icons) */}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-hairline bg-surface p-2 shadow-card">
         {!compareOpen ? (
           <>
-            {/* Panel Focus */}
             <div className="flex items-center gap-0.5 rounded-lg bg-subtle p-0.5 text-[11px] font-medium">
               {(
                 [
@@ -194,7 +206,6 @@ export function ArtworkViewer({
               ))}
             </div>
 
-            {/* Zoom controls */}
             <div className="flex flex-wrap items-center gap-1">
               <button
                 type="button"
@@ -202,7 +213,7 @@ export function ArtworkViewer({
                 onClick={() => setZoom((z) => Math.max(0.75, +(z - 0.25).toFixed(2)))}
                 className="flex min-h-[34px] min-w-[34px] items-center justify-center rounded-lg border border-hairline bg-surface text-secondary hover:bg-subtle hover:text-primary"
               >
-                <ZoomOut className="h-3.5 w-3.5" />
+                <Minus className="h-3.5 w-3.5" />
               </button>
               <button
                 type="button"
@@ -210,15 +221,14 @@ export function ArtworkViewer({
                   setZoom(1);
                   setPan({ x: 0, y: 0 });
                 }}
-                className="min-h-[34px] rounded-lg border border-hairline bg-surface px-2 font-mono text-[11px] tabular-nums text-secondary hover:bg-subtle"
-                title="Reset to Fit"
+                className="min-h-[34px] rounded-lg border border-hairline bg-surface px-2.5 font-mono text-[11px] tabular-nums text-secondary hover:bg-subtle"
               >
                 {zoom === 1 ? "Fit" : `${Math.round(zoom * 100)}%`}
               </button>
               <button
                 type="button"
                 onClick={() => setZoom(1.5)}
-                className="hidden min-h-[34px] rounded-lg border border-hairline bg-surface px-2 font-mono text-[11px] tabular-nums text-secondary hover:bg-subtle sm:inline-flex sm:items-center"
+                className="hidden min-h-[34px] rounded-lg border border-hairline bg-surface px-2.5 font-mono text-[11px] tabular-nums text-secondary hover:bg-subtle sm:inline-flex sm:items-center"
               >
                 150%
               </button>
@@ -228,56 +238,48 @@ export function ArtworkViewer({
                 onClick={() => setZoom((z) => Math.min(2.5, +(z + 0.25).toFixed(2)))}
                 className="flex min-h-[34px] min-w-[34px] items-center justify-center rounded-lg border border-hairline bg-surface text-secondary hover:bg-subtle hover:text-primary"
               >
-                <ZoomIn className="h-3.5 w-3.5" />
+                <Plus className="h-3.5 w-3.5" />
               </button>
 
               <button
                 type="button"
                 onClick={() => setShowBoxes((b) => !b)}
-                className={`ml-1 inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-medium transition-colors ${
+                className={`ml-1 min-h-[34px] rounded-lg border px-2.5 font-mono text-[11px] font-medium transition-colors ${
                   showBoxes
                     ? "border-accent/40 bg-accent-soft text-accent"
                     : "border-hairline bg-surface text-muted hover:text-primary"
                 }`}
               >
-                {showBoxes ? (
-                  <Eye className="h-3.5 w-3.5" />
-                ) : (
-                  <EyeOff className="h-3.5 w-3.5" />
-                )}
-                <span>Overlays ({findings.length})</span>
+                Overlays ({findings.length})
               </button>
             </div>
           </>
         ) : (
           <div className="flex w-full flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-primary">
-              Comparing v{previousVersion?.version_number} vs v
-              {version.version_number}
+            <span className="font-mono text-[11px] font-semibold text-primary">
+              Compare · v{previousVersion?.version_number} vs v{version.version_number}
             </span>
             <div className="flex items-center gap-1 rounded-lg bg-subtle p-0.5 text-[11px] font-medium">
               <button
                 type="button"
                 onClick={() => setCompareStyle("side-by-side")}
-                className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-md px-2.5 transition-colors ${
+                className={`min-h-[34px] rounded-md px-2.5 transition-colors ${
                   compareStyle === "side-by-side"
                     ? "bg-surface text-primary shadow-card"
                     : "text-muted hover:text-primary"
                 }`}
               >
-                <Columns2 className="h-3.5 w-3.5" />
                 Side-by-Side
               </button>
               <button
                 type="button"
                 onClick={() => setCompareStyle("slider")}
-                className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-md px-2.5 transition-colors ${
+                className={`min-h-[34px] rounded-md px-2.5 transition-colors ${
                   compareStyle === "slider"
                     ? "bg-surface text-primary shadow-card"
                     : "text-muted hover:text-primary"
                 }`}
               >
-                <SlidersHorizontal className="h-3.5 w-3.5" />
                 Slider
               </button>
             </div>
@@ -291,12 +293,12 @@ export function ArtworkViewer({
           {compareStyle === "side-by-side" ? (
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               <div className="overflow-hidden rounded-2xl border border-hairline bg-surface shadow-card">
-                <div className="flex items-center justify-between border-b border-hairline px-3 py-2 text-xs">
+                <div className="flex items-center justify-between border-b border-hairline px-3 py-2 text-[11px]">
                   <span className="font-mono font-semibold text-secondary">
-                    v{previousVersion.version_number} (Before)
+                    v{previousVersion.version_number} Before
                   </span>
-                  <span className="text-[11px] text-muted tabular-nums">
-                    {previousVersion.check_findings.length} issue(s)
+                  <span className="font-mono tabular-nums text-muted">
+                    {previousVersion.check_findings.length} err
                   </span>
                 </div>
                 <div className="studio-dot-grid p-2.5">
@@ -330,12 +332,12 @@ export function ArtworkViewer({
               </div>
 
               <div className="overflow-hidden rounded-2xl border border-accent/50 bg-surface shadow-card">
-                <div className="flex items-center justify-between border-b border-hairline bg-accent-soft px-3 py-2 text-xs">
+                <div className="flex items-center justify-between border-b border-hairline bg-accent-soft px-3 py-2 text-[11px]">
                   <span className="font-mono font-semibold text-accent">
-                    v{version.version_number} (After)
+                    v{version.version_number} After
                   </span>
-                  <span className="text-[11px] font-medium text-accent tabular-nums">
-                    {findings.length} issue(s)
+                  <span className="font-mono font-medium tabular-nums text-accent">
+                    {findings.length} err
                   </span>
                 </div>
                 <div className="studio-dot-grid p-2.5">
@@ -367,21 +369,17 @@ export function ArtworkViewer({
                   onPointerUp={() => {
                     draggingSlider.current = false;
                   }}
-                  className="relative select-none touch-none overflow-hidden rounded-xl border border-hairline bg-surface cursor-ew-resize"
+                  className="relative cursor-ew-resize select-none touch-none overflow-hidden rounded-xl border border-hairline bg-surface"
                 >
-                  {/* After (full base layer) */}
                   <img
                     src={resolveAssetUrl(version.image_url)}
                     alt={`v${version.version_number}`}
                     draggable={false}
-                    className="block h-auto w-full pointer-events-none"
+                    className="pointer-events-none block h-auto w-full"
                   />
-                  {/* Before (clipped layer) */}
                   <div
-                    className="absolute inset-0 overflow-hidden pointer-events-none"
-                    style={{
-                      clipPath: `inset(0 ${100 - sliderPct}% 0 0)`,
-                    }}
+                    className="pointer-events-none absolute inset-0 overflow-hidden"
+                    style={{ clipPath: `inset(0 ${100 - sliderPct}% 0 0)` }}
                   >
                     <img
                       src={resolveAssetUrl(previousVersion.image_url)}
@@ -390,36 +388,32 @@ export function ArtworkViewer({
                       className="block h-auto w-full"
                     />
                   </div>
-                  {/* Labels */}
-                  <span className="pointer-events-none absolute left-3 top-3 rounded-md bg-black/65 px-2 py-0.5 font-mono text-[10px] font-semibold text-white">
+                  <span className="pointer-events-none absolute left-3 top-3 rounded bg-black/70 px-2 py-0.5 font-mono text-[10px] font-semibold text-white">
                     v{previousVersion.version_number} Before
                   </span>
-                  <span className="pointer-events-none absolute right-3 top-3 rounded-md bg-accent px-2 py-0.5 font-mono text-[10px] font-semibold text-accent-fg">
+                  <span className="pointer-events-none absolute right-3 top-3 rounded bg-accent px-2 py-0.5 font-mono text-[10px] font-semibold text-accent-fg">
                     v{version.version_number} After
                   </span>
-                  {/* Drag Handle */}
                   <div
                     style={{ left: `${sliderPct}%` }}
-                    className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-accent shadow"
+                    className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-accent"
                   >
-                    <div className="absolute left-1/2 top-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-surface bg-accent text-accent-fg shadow-float">
-                      <SlidersHorizontal className="h-4 w-4" />
+                    <div className="absolute left-1/2 top-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-surface bg-accent font-mono text-[10px] font-bold text-accent-fg shadow-float">
+                      ↔
                     </div>
                   </div>
                 </div>
               </div>
               <p className="border-t border-hairline px-3 py-2 text-center text-[11px] text-muted">
-                Drag slider left or right to compare v
-                {previousVersion.version_number} and v{version.version_number}
+                Drag slider left or right to compare v{previousVersion.version_number} and v{version.version_number}
               </p>
             </div>
           )}
 
-          {/* Compact Structured Diff Summary */}
+          {/* Structured Diff Summary */}
           <div className="rounded-xl border border-hairline bg-surface p-4 shadow-card">
-            <div className="text-[10px] font-semibold uppercase tracking-wider text-muted">
-              Diff Summary: v{previousVersion.version_number} → v
-              {version.version_number}
+            <div className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted">
+              Diff Summary · v{previousVersion.version_number} → v{version.version_number}
             </div>
             <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div
@@ -430,10 +424,9 @@ export function ArtworkViewer({
                 }}
               >
                 <div
-                  className="flex items-center gap-1.5 text-xs font-semibold"
+                  className="text-[11px] font-semibold uppercase tracking-[0.06em]"
                   style={{ color: "var(--pass)" }}
                 >
-                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
                   Resolved ({fixedIssues.length})
                 </div>
                 {fixedIssues.length === 0 ? (
@@ -470,7 +463,7 @@ export function ArtworkViewer({
                 }}
               >
                 <div
-                  className="flex items-center gap-1.5 text-xs font-semibold"
+                  className="text-[11px] font-semibold uppercase tracking-[0.06em]"
                   style={{
                     color:
                       remainingIssues.length > 0
@@ -478,8 +471,7 @@ export function ArtworkViewer({
                         : "var(--text-secondary)",
                   }}
                 >
-                  <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                  Remaining / New ({remainingIssues.length})
+                  Remaining ({remainingIssues.length})
                 </div>
                 {remainingIssues.length === 0 ? (
                   <p className="mt-1.5 text-xs text-secondary">
@@ -510,7 +502,7 @@ export function ArtworkViewer({
             onPointerMove={handleCanvasPointerMove}
             onPointerUp={handleCanvasPointerUp}
             onPointerCancel={handleCanvasPointerUp}
-            className={`studio-dot-grid relative h-[52vh] min-h-[340px] lg:h-[calc(100vh-225px)] lg:min-h-[520px] overflow-hidden touch-none ${
+            className={`studio-dot-grid relative h-[52vh] min-h-[340px] overflow-hidden touch-none lg:h-[calc(100vh-225px)] lg:min-h-[520px] ${
               zoom > 1 || panelFocus !== "full"
                 ? isPanning
                   ? "cursor-grabbing"
@@ -545,9 +537,8 @@ export function ArtworkViewer({
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-hairline px-3.5 py-2 text-[11px] text-muted">
             <span className="truncate font-mono">{version.filename}</span>
-            <span className="inline-flex items-center gap-1">
-              <Move className="h-3 w-3" />
-              {zoom > 1 ? "Drag to pan · " : ""}Click a pin to sync with issue card
+            <span>
+              {zoom > 1 ? "Drag to pan · " : ""}Click a pin to spotlight issue
             </span>
           </div>
         </div>

@@ -7,7 +7,7 @@
   --bg-canvas: #faf9f6;
   --bg-surface: #ffffff;
   --bg-subtle: #f3f1ec;
-  --border-hairline: #e7e3da;
+  --border-hairline: #e6e2d8;
   --text-primary: #141413;
   --text-secondary: #4b4a45;
   --text-muted: #78756e;
@@ -16,23 +16,28 @@
   --accent: #1f5c4b;
   --accent-hover: #17473a;
   --accent-fg: #ffffff;
-  --accent-soft: rgba(31, 92, 75, 0.09);
+  --accent-soft: rgba(31, 92, 75, 0.085);
 
   --pass: #059669;
-  --pass-soft: rgba(5, 150, 105, 0.1);
+  --pass-soft: rgba(5, 150, 105, 0.09);
   --danger: #dc2626;
-  --danger-soft: rgba(220, 38, 38, 0.09);
+  --danger-soft: rgba(220, 38, 38, 0.085);
   --warn: #d97706;
-  --warn-soft: rgba(217, 119, 6, 0.11);
+  --warn-soft: rgba(217, 119, 6, 0.1);
   --info: #4f46e5;
-  --info-soft: rgba(79, 70, 229, 0.09);
+  --info-soft: rgba(79, 70, 229, 0.085);
 
-  --studio-dot: rgba(20, 20, 19, 0.09);
-  --studio-mat: #f0eee8;
+  --studio-dot: rgba(20, 20, 19, 0.085);
+  --studio-mat: #f2f0ea;
+  --studio-spot: radial-gradient(circle at 50% 42%, rgba(31, 92, 75, 0.08), transparent 65%);
+  --carton-side: #ebe7de;
+  --carton-top: #f7f5f0;
+  --carton-shadow: rgba(20, 20, 19, 0.2);
+  --sheen-color: rgba(255, 255, 255, 0.55);
   --skeleton-base: #eceae4;
   --skeleton-shine: #f6f4ef;
   --shadow-card: 0 1px 2px rgba(20, 20, 19, 0.04);
-  --shadow-float: 0 10px 30px -10px rgba(20, 20, 19, 0.14);
+  --shadow-float: 0 14px 36px -12px rgba(20, 20, 19, 0.14);
   color-scheme: light;
 }
 
@@ -41,7 +46,7 @@
   --bg-canvas: #090a0c;
   --bg-surface: #111317;
   --bg-subtle: #171a20;
-  --border-hairline: rgba(255, 255, 255, 0.09);
+  --border-hairline: rgba(255, 255, 255, 0.08);
   --text-primary: #f5f6f7;
   --text-secondary: #b5bac4;
   --text-muted: #8b92a0;
@@ -61,12 +66,17 @@
   --info: #818cf8;
   --info-soft: rgba(129, 140, 248, 0.14);
 
-  --studio-dot: rgba(255, 255, 255, 0.08);
-  --studio-mat: #171a20;
+  --studio-dot: rgba(255, 255, 255, 0.075);
+  --studio-mat: #14171d;
+  --studio-spot: radial-gradient(circle at 50% 42%, rgba(52, 211, 153, 0.13), transparent 64%);
+  --carton-side: #1d2129;
+  --carton-top: #262b35;
+  --carton-shadow: rgba(0, 0, 0, 0.65);
+  --sheen-color: rgba(255, 255, 255, 0.075);
   --skeleton-base: #171a20;
   --skeleton-shine: #22262f;
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-float: 0 16px 40px -12px rgba(0, 0, 0, 0.65);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --shadow-float: 0 20px 48px -12px rgba(0, 0, 0, 0.72);
   color-scheme: dark;
 }
 
@@ -96,6 +106,11 @@
   background-size: 16px 16px;
 }
 
+.studio-hero-spotlight {
+  background-image: var(--studio-spot);
+}
+
+/* Shimmer Skeleton */
 @keyframes pg-shimmer {
   0% {
     background-position: -200% 0;
@@ -116,6 +131,89 @@
   animation: pg-shimmer 1.4s ease-in-out infinite;
 }
 
+/* Optical laser scan sweep on 3D hero carton & active proofing boxes */
+@keyframes pg-scan-sweep {
+  0% {
+    transform: translateY(-10%);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(1010%);
+    opacity: 0;
+  }
+}
+
+.optical-scan-beam {
+  animation: pg-scan-sweep 4.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+@keyframes pg-box-scan {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+
+.optical-box-shimmer {
+  animation: pg-box-scan 1.3s ease-in-out 1;
+}
+
+@keyframes pg-carton-float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.carton-idle-float {
+  animation: pg-carton-float 5.5s ease-in-out infinite;
+}
+
+@keyframes pg-pin-ring {
+  0% {
+    box-shadow: 0 0 0 0 var(--pin-ring-color, rgba(31, 92, 75, 0.45));
+  }
+  70% {
+    box-shadow: 0 0 0 9px rgba(31, 92, 75, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(31, 92, 75, 0);
+  }
+}
+
+.pin-ring-pulse {
+  animation: pg-pin-ring 1.6s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .optical-scan-beam,
+  .optical-box-shimmer,
+  .carton-idle-float,
+  .pin-ring-pulse,
+  .skeleton-shimmer {
+    animation: none !important;
+  }
+}
+
 /* Crisp custom scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
@@ -125,12 +223,12 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(120, 117, 110, 0.28);
+  background: rgba(120, 117, 110, 0.26);
   border-radius: 9999px;
 }
 .dark ::-webkit-scrollbar-thumb {
-  background: rgba(181, 186, 196, 0.22);
+  background: rgba(181, 186, 196, 0.2);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(120, 117, 110, 0.45);
+  background: rgba(120, 117, 110, 0.44);
 }

@@ -2,16 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import {
-  Sun,
-  Moon,
-  Upload,
-  Search,
-  ChevronDown,
-  Check,
-  ShieldAlert,
-  RotateCcw,
-} from "lucide-react";
+import { Sun, Moon, ChevronDown } from "lucide-react";
 import { useActiveUser } from "@/components/UserContext";
 import { useTheme } from "@/components/ThemeContext";
 import type { AuditVerifyResult } from "@/lib/types";
@@ -29,46 +20,18 @@ function getShortRole(role: string): string {
     case "DESIGNER":
       return "Designer";
     case "DESIGN_LEAD":
-      return "Step 1 · Lead";
+      return "01 Lead";
     case "BRAND_MANAGER":
-      return "Step 2 · Brand";
+      return "02 Brand";
     case "REGULATORY":
-      return "Step 3 · Reg";
+      return "03 Reg";
     case "QUALITY":
-      return "Step 4 · QA";
+      return "04 QA";
     case "PRINT_VENDOR":
-      return "Step 5 · Print";
+      return "05 Print";
     default:
       return role;
   }
-}
-
-export function PackGuardLogo() {
-  return (
-    <svg
-      width="28"
-      height="28"
-      viewBox="0 0 28 28"
-      fill="none"
-      aria-hidden="true"
-      className="shrink-0"
-    >
-      <rect width="28" height="28" rx="8" fill="var(--accent)" />
-      <path
-        d="M14 6.2L20.4 9.5V14.7C20.4 18.2 17.6 21.1 14 22.1C10.4 21.1 7.6 18.2 7.6 14.7V9.5L14 6.2Z"
-        stroke="var(--accent-fg)"
-        strokeWidth="1.7"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M11.2 14.1L13.1 16L16.9 12.1"
-        stroke="var(--accent-fg)"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
 }
 
 export function Navbar({
@@ -94,7 +57,6 @@ export function Navbar({
 
   const isVerified = auditStatus?.valid ?? true;
 
-  // Close role dropdown on outside click
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       if (roleRef.current && !roleRef.current.contains(e.target as Node)) {
@@ -105,7 +67,6 @@ export function Navbar({
     return () => document.removeEventListener("mousedown", onClick);
   }, []);
 
-  // Keyboard shortcut `/` to focus search (ignoring editable targets)
   useEffect(() => {
     if (!onSearchChange) return;
     const onKey = (e: KeyboardEvent) => {
@@ -129,72 +90,54 @@ export function Navbar({
 
   return (
     <header className="sticky top-0 z-30 border-b border-hairline bg-surface/90 backdrop-blur-md">
-      <div className="mx-auto max-w-[1440px] px-3 sm:px-5 lg:px-6">
-        <div className="flex min-h-[56px] items-center justify-between gap-2 py-2">
-          {/* Brand lockup */}
-          <div className="flex min-w-0 items-center gap-2.5">
-            <Link
-              href="/"
-              className="flex min-w-0 items-center gap-2.5 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
-            >
-              <PackGuardLogo />
-              <div className="flex min-w-0 items-baseline gap-1.5">
-                <span className="text-[15px] font-bold tracking-tight text-primary">
-                  PackGuard
-                </span>
-                <span className="hidden text-caption sm:inline">×</span>
-                <span className="hidden truncate text-xs font-medium text-muted sm:inline">
-                  Pilgrim
-                </span>
-              </div>
-            </Link>
-          </div>
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
+        <div className="flex h-14 items-center justify-between gap-3">
+          {/* Minimal Editorial Wordmark */}
+          <Link
+            href="/"
+            className="flex min-w-0 shrink-0 items-baseline gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 rounded"
+          >
+            <span className="text-[15px] font-semibold tracking-[-0.03em] text-primary">
+              PackGuard
+            </span>
+            <span className="hidden font-mono text-[10px] uppercase tracking-[0.14em] text-muted sm:inline">
+              Pilgrim Studio
+            </span>
+          </Link>
 
-          {/* Center Search (desktop) */}
+          {/* Minimal Borderless Search (desktop) */}
           {onSearchChange && (
-            <div className="relative hidden w-full max-w-sm lg:block">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
+            <div className="relative hidden w-full max-w-xs lg:block">
               <input
                 ref={searchRef}
                 type="search"
                 value={searchValue ?? ""}
                 onChange={(e) => onSearchChange(e.target.value)}
-                placeholder="Search SKU, product, status, error…"
+                placeholder="Search SKU, product, defect…"
                 aria-label="Search artworks"
-                className="h-9 w-full rounded-lg border border-hairline bg-subtle/70 pl-8 pr-9 text-xs text-primary placeholder:text-muted focus:border-accent focus:bg-surface focus:outline-none focus:ring-2 focus:ring-accent/15 transition-colors"
+                className="h-8 w-full rounded-md bg-subtle/70 px-3 pr-8 text-[13px] text-primary placeholder:text-muted focus:bg-subtle focus:outline-none focus:ring-1 focus:ring-accent/40 transition-colors"
               />
-              <kbd className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 rounded border border-hairline bg-surface px-1.5 py-0.5 font-mono text-[10px] text-caption">
+              <kbd className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded bg-surface px-1.5 py-0.5 font-mono text-[10px] text-caption">
                 /
               </kbd>
             </div>
           )}
 
-          {/* Right Controls */}
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            {/* Audit Chain Pill */}
+          {/* Right Utility Controls */}
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+            {/* Audit Chain Status Dot + Label */}
             <button
               type="button"
               onClick={onOpenAuditModal}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-hairline bg-surface px-2.5 text-xs font-medium transition-colors hover:bg-subtle sm:px-3"
-              title="Open SHA-256 tamper-evident audit chain verifier"
+              className="inline-flex min-h-[36px] items-center gap-2 rounded-full border border-hairline bg-surface px-2.5 text-[12px] font-medium transition-colors hover:bg-subtle sm:px-3"
+              title="Open SHA-256 audit chain verifier"
             >
-              {isVerified ? (
-                <span className="relative flex h-2 w-2 shrink-0">
-                  <span
-                    className="absolute inline-flex h-full w-full animate-ping rounded-full opacity-60"
-                    style={{ backgroundColor: "var(--pass)" }}
-                  />
-                  <span
-                    className="relative inline-flex h-2 w-2 rounded-full"
-                    style={{ backgroundColor: "var(--pass)" }}
-                  />
-                </span>
-              ) : (
-                <ShieldAlert
-                  className="h-3.5 w-3.5 shrink-0"
-                  style={{ color: "var(--danger)" }}
-                />
-              )}
+              <span
+                className="h-1.5 w-1.5 shrink-0 rounded-full"
+                style={{
+                  backgroundColor: isVerified ? "var(--pass)" : "var(--danger)",
+                }}
+              />
               <span
                 className="hidden sm:inline"
                 style={{ color: isVerified ? "var(--pass)" : "var(--danger)" }}
@@ -213,18 +156,18 @@ export function Navbar({
                 onClick={() => setRoleOpen((o) => !o)}
                 aria-haspopup="listbox"
                 aria-expanded={roleOpen}
-                className="inline-flex min-h-[38px] items-center gap-2 rounded-lg border border-hairline bg-surface px-2 text-xs transition-colors hover:bg-subtle sm:px-2.5"
+                className="inline-flex min-h-[36px] items-center gap-2 rounded-full border border-hairline bg-surface px-2 text-[12px] transition-colors hover:bg-subtle sm:px-2.5"
               >
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-soft text-[10px] font-bold text-accent">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent-soft font-mono text-[9px] font-semibold text-accent">
                   {activeUser ? getInitials(activeUser.name) : "PG"}
                 </span>
-                <span className="hidden max-w-[120px] truncate font-medium text-primary md:inline">
+                <span className="hidden max-w-[100px] truncate font-medium text-primary md:inline">
                   {activeUser?.name.replace(/\s*\(.*?\)\s*/g, "") || "User"}
                 </span>
-                <span className="hidden rounded bg-subtle px-1.5 py-0.5 font-mono text-[10px] text-secondary xl:inline">
+                <span className="hidden font-mono text-[10px] text-muted xl:inline">
                   {activeUser ? getShortRole(activeUser.role) : ""}
                 </span>
-                <ChevronDown className="h-3.5 w-3.5 text-muted" />
+                <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted" />
               </button>
 
               {roleOpen && (
@@ -232,8 +175,8 @@ export function Navbar({
                   role="listbox"
                   className="absolute right-0 z-40 mt-2 w-72 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl border border-hairline bg-surface p-1.5 shadow-float"
                 >
-                  <div className="px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-caption">
-                    Switch Active Reviewer Role
+                  <div className="px-2.5 py-1.5 text-[10px] font-medium uppercase tracking-[0.12em] text-caption">
+                    Active Reviewer Role
                   </div>
                   {users.map((u) => {
                     const selected = activeUser?.id === u.id;
@@ -247,14 +190,14 @@ export function Navbar({
                           setActiveUserId(u.id);
                           setRoleOpen(false);
                         }}
-                        className={`flex min-h-[44px] w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors ${
+                        className={`flex min-h-[42px] w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors ${
                           selected
                             ? "bg-accent-soft text-primary"
                             : "text-secondary hover:bg-subtle"
                         }`}
                       >
                         <span
-                          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
+                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-mono text-[9px] font-semibold ${
                             selected
                               ? "bg-accent text-accent-fg"
                               : "bg-subtle text-primary"
@@ -263,7 +206,7 @@ export function Navbar({
                           {getInitials(u.name)}
                         </span>
                         <div className="min-w-0 flex-1">
-                          <div className="truncate text-xs font-semibold text-primary">
+                          <div className="truncate text-[13px] font-medium text-primary">
                             {u.name}
                           </div>
                           <div className="truncate font-mono text-[10px] text-muted">
@@ -271,7 +214,7 @@ export function Navbar({
                           </div>
                         </div>
                         {selected && (
-                          <Check className="h-3.5 w-3.5 shrink-0 text-accent" />
+                          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
                         )}
                       </button>
                     );
@@ -284,15 +227,14 @@ export function Navbar({
               <button
                 type="button"
                 onClick={onResetDemo}
-                aria-label="Reset demo data"
+                className="hidden min-h-[36px] items-center rounded-md px-2 text-[11px] font-medium text-muted transition-colors hover:bg-subtle hover:text-primary xl:inline-flex"
                 title="Reset demo data to initial seeded state"
-                className="hidden min-h-[38px] min-w-[38px] items-center justify-center rounded-lg border border-hairline bg-surface text-muted transition-colors hover:bg-subtle hover:text-primary sm:inline-flex"
               >
-                <RotateCcw className="h-3.5 w-3.5" />
+                Reset
               </button>
             )}
 
-            {/* Day / Night Theme Toggle */}
+            {/* Day / Night Toggle (Allowed utility icon) */}
             <button
               type="button"
               onClick={toggleTheme}
@@ -301,23 +243,22 @@ export function Navbar({
                   ? "Switch to Day theme"
                   : "Switch to Night theme"
               }
-              title="Toggle Day / Night theme (shortcut: T)"
-              className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg border border-hairline bg-surface text-secondary transition-colors hover:bg-subtle hover:text-primary"
+              title="Toggle Day / Night theme (T)"
+              className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-full border border-hairline bg-surface text-secondary transition-colors hover:bg-subtle hover:text-primary"
             >
               {mounted && theme === "dark" ? (
-                <Sun className="h-4 w-4" />
+                <Sun className="h-3.5 w-3.5" />
               ) : (
-                <Moon className="h-4 w-4" />
+                <Moon className="h-3.5 w-3.5" />
               )}
             </button>
 
-            {/* Primary Upload CTA */}
+            {/* Primary Upload Button (Zero icon) */}
             <button
               type="button"
               onClick={onOpenUploadModal}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-accent px-3 text-xs font-semibold text-accent-fg transition-colors hover:bg-accent-hover sm:px-3.5"
+              className="inline-flex min-h-[36px] items-center rounded-full bg-accent px-3.5 text-[12px] font-semibold text-accent-fg transition-colors hover:bg-accent-hover whitespace-nowrap"
             >
-              <Upload className="h-3.5 w-3.5 shrink-0" />
               <span className="hidden sm:inline">Upload Artwork</span>
               <span className="sm:hidden">Upload</span>
             </button>
@@ -327,17 +268,14 @@ export function Navbar({
         {/* Mobile/Tablet Search Row */}
         {onSearchChange && (
           <div className="pb-2.5 lg:hidden">
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
-              <input
-                type="search"
-                value={searchValue ?? ""}
-                onChange={(e) => onSearchChange(e.target.value)}
-                placeholder="Search SKU, product, status, or error type…"
-                aria-label="Search artworks"
-                className="h-10 w-full rounded-lg border border-hairline bg-subtle/70 pl-9 pr-3 text-xs text-primary placeholder:text-muted focus:border-accent focus:bg-surface focus:outline-none focus:ring-2 focus:ring-accent/15"
-              />
-            </div>
+            <input
+              type="search"
+              value={searchValue ?? ""}
+              onChange={(e) => onSearchChange(e.target.value)}
+              placeholder="Search SKU, product, status, or defect…"
+              aria-label="Search artworks"
+              className="h-9 w-full rounded-md bg-subtle/80 px-3 text-[13px] text-primary placeholder:text-muted focus:bg-subtle focus:outline-none focus:ring-1 focus:ring-accent/40"
+            />
           </div>
         )}
       </div>
