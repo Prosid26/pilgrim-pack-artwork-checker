@@ -59,38 +59,38 @@ export function ExtractedDataTab({
         : "info",
     },
     {
-      field: "Tax Text",
+      field: "Tax Line",
       masterVal: "Inclusive of all taxes",
       extractedVal: strVal(ex.has_inclusive_of_taxes),
       status: ex.has_inclusive_of_taxes ? "pass" : "fail",
     },
     {
       field: "Batch No.",
-      masterVal: "Mandatory (R1.5)",
+      masterVal: "Required (R1.5)",
       extractedVal: strVal(ex.batch_no),
       status: ex.batch_no ? "pass" : "fail",
     },
     {
       field: "Mfg. Date",
-      masterVal: "Month / Year (R1.6)",
+      masterVal: "MM/YYYY (R1.6)",
       extractedVal: strVal(ex.mfg_date),
       status: ex.mfg_date ? "pass" : "fail",
     },
     {
       field: "Expiry Date",
-      masterVal: "After Mfg. Date (R1.7)",
+      masterVal: "After Mfg. (R1.7)",
       extractedVal: strVal(ex.expiry_date),
       status: ex.expiry_date ? "pass" : "fail",
     },
     {
       field: "Manufacturer",
-      masterVal: "Name, Address, 6-digit PIN",
+      masterVal: "Name, Address, PIN",
       extractedVal: strVal(ex.manufacturer_details),
       status: ex.manufacturer_details ? "pass" : "fail",
     },
     {
       field: "Mfg. Licence",
-      masterVal: "Mandatory (R1.9)",
+      masterVal: "Required (R1.9)",
       extractedVal: strVal(ex.mfg_licence_no),
       status: ex.mfg_licence_no ? "pass" : "fail",
     },
@@ -137,7 +137,7 @@ export function ExtractedDataTab({
         : "pass",
     },
     {
-      field: "OpenCV MRP Ratio",
+      field: "MRP Legibility",
       masterVal: `≥ ${(leg.threshold ?? 0.8).toFixed(2)}× base`,
       extractedVal:
         leg.mrp_px != null && leg.ingredients_px != null && leg.mrp_ratio != null
@@ -146,7 +146,7 @@ export function ExtractedDataTab({
       status: leg.mrp_too_small ? "fail" : leg.mrp_ratio != null ? "pass" : "info",
     },
     {
-      field: "OpenCV Net Ratio",
+      field: "Net Qty Legibility",
       masterVal: `≥ ${(leg.threshold ?? 0.8).toFixed(2)}× base`,
       extractedVal:
         leg.net_qty_px != null &&
@@ -163,76 +163,56 @@ export function ExtractedDataTab({
   ];
 
   return (
-    <div className="min-w-0 space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-hairline bg-surface px-3.5 py-2.5 text-[12px]">
-        <span className="text-muted">
+    <div className="min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-muted">
+        <span>
           Source ·{" "}
-          <span className="font-mono font-medium text-primary">
-            {version.extraction_source === "gemini_vision"
-              ? "Live Gemini Vision"
-              : "Seeded Extraction"}
-          </span>
+          {version.extraction_source === "gemini_vision"
+            ? "Live Vision Read"
+            : "Seeded Proof Read"}
         </span>
         {version.sku_match_confidence != null && (
-          <span className="rounded bg-accent-soft px-2 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-accent">
-            Match {(version.sku_match_confidence * 100).toFixed(0)}%
+          <span className="tabular-nums text-ink">
+            SKU Match {(version.sku_match_confidence * 100).toFixed(0)}%
           </span>
         )}
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-hairline bg-surface shadow-card">
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left text-[12px]">
-            <thead>
-              <tr className="border-b border-hairline bg-subtle/70 text-[10px] font-medium uppercase tracking-[0.12em] text-muted">
-                <th className="px-3 py-2.5">Field</th>
-                <th className="px-3 py-2.5">Master</th>
-                <th className="px-3 py-2.5">Extracted</th>
-                <th className="px-3 py-2.5 text-right">State</th>
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse text-left text-[12px]">
+          <thead>
+            <tr className="border-b border-rule bg-mat/50 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-muted">
+              <th className="px-3.5 py-2.5">Spec</th>
+              <th className="px-3 py-2.5">Product Master</th>
+              <th className="px-3 py-2.5">Extracted Copy</th>
+              <th className="px-3.5 py-2.5 text-right">Check</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-rule">
+            {rows.map((r) => (
+              <tr key={r.field} className="align-top hover:bg-mat/30">
+                <td className="px-3.5 py-2.5 font-medium text-ink whitespace-nowrap">
+                  {r.field}
+                </td>
+                <td className="max-w-[155px] px-3 py-2.5 text-ink-muted break-words">
+                  {r.masterVal}
+                </td>
+                <td className="max-w-[185px] px-3 py-2.5 font-mono text-[11px] text-ink break-words">
+                  {r.extractedVal}
+                </td>
+                <td className="px-3.5 py-2.5 text-right font-mono text-[10px] uppercase whitespace-nowrap">
+                  {r.status === "pass" ? (
+                    <span style={{ color: "var(--botanical)" }}>OK</span>
+                  ) : r.status === "fail" ? (
+                    <span style={{ color: "var(--vermilion)" }}>Flag</span>
+                  ) : (
+                    <span className="text-ink-faint">—</span>
+                  )}
+                </td>
               </tr>
-            </thead>
-            <tbody className="divide-y divide-hairline">
-              {rows.map((r) => (
-                <tr key={r.field} className="align-top hover:bg-subtle/30">
-                  <td className="px-3 py-2.5 font-medium text-primary whitespace-nowrap">
-                    {r.field}
-                  </td>
-                  <td className="max-w-[160px] px-3 py-2.5 text-muted break-words">
-                    {r.masterVal}
-                  </td>
-                  <td className="max-w-[190px] px-3 py-2.5 font-mono text-[11px] text-primary break-words">
-                    {r.extractedVal}
-                  </td>
-                  <td className="px-3 py-2.5 text-right whitespace-nowrap">
-                    {r.status === "pass" ? (
-                      <span
-                        className="rounded px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase"
-                        style={{
-                          backgroundColor: "var(--pass-soft)",
-                          color: "var(--pass)",
-                        }}
-                      >
-                        Pass
-                      </span>
-                    ) : r.status === "fail" ? (
-                      <span
-                        className="rounded px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase"
-                        style={{
-                          backgroundColor: "var(--danger-soft)",
-                          color: "var(--danger)",
-                        }}
-                      >
-                        Fail
-                      </span>
-                    ) : (
-                      <span className="font-mono text-[10px] text-caption">—</span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   );

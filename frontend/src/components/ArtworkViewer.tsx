@@ -29,7 +29,6 @@ export function ArtworkViewer({
   const [showBoxes, setShowBoxes] = useState(true);
   const [compareStyle, setCompareStyle] = useState<CompareStyle>("side-by-side");
   const [sliderPct, setSliderPct] = useState(50);
-  const [scanPulseKey, setScanPulseKey] = useState(0);
   const sliderRef = useRef<HTMLDivElement>(null);
   const draggingSlider = useRef(false);
 
@@ -37,15 +36,8 @@ export function ArtworkViewer({
 
   useEffect(() => {
     setPan({ x: 0, y: 0 });
-    if (panelFocus === "full") setZoom(1);
-    setScanPulseKey((k) => k + 1);
+    setZoom(1);
   }, [version.id, panelFocus]);
-
-  useEffect(() => {
-    if (selectedFindingIdx !== null) {
-      setScanPulseKey((k) => k + 1);
-    }
-  }, [selectedFindingIdx]);
 
   const prevSet = new Set(
     (previousVersion?.check_findings || []).map((f) => `${f.error_type}|${f.found}`)
@@ -109,64 +101,42 @@ export function ArtworkViewer({
 
       const isSelected = selectedFindingIdx === idx;
       const isCritical = f.severity === "CRITICAL";
-      const accentColor = isCritical ? "var(--danger)" : "var(--warn)";
-      const softBg = isCritical ? "var(--danger-soft)" : "var(--warn-soft)";
-      const top = ymin / 10;
-      const left = xmin / 10;
-      const height = Math.max((ymax - ymin) / 10, 1.8);
-      const width = Math.max((xmax - xmin) / 10, 2);
+      const color = isCritical ? "var(--vermilion)" : "var(--ochre)";
+      const tint = isCritical ? "var(--vermilion-soft)" : "var(--ochre-soft)";
+      const labelNum = String(idx + 1).padStart(2, "0");
 
       return (
         <div
           key={`${f.error_type}-${idx}`}
           style={{
-            top: `${top}%`,
-            left: `${left}%`,
-            width: `${width}%`,
-            height: `${height}%`,
-            borderColor: accentColor,
-            backgroundColor: isSelected ? softBg : "rgba(220, 38, 38, 0.05)",
-            boxShadow: isSelected ? `0 0 0 3px ${softBg}` : undefined,
+            top: `${ymin / 10}%`,
+            left: `${xmin / 10}%`,
+            width: `${Math.max((xmax - xmin) / 10, 2)}%`,
+            height: `${Math.max((ymax - ymin) / 10, 1.8)}%`,
+            borderColor: color,
+            borderWidth: isSelected ? "2px" : "1.5px",
+            backgroundColor: isSelected ? tint : "transparent",
           }}
-          className={`pointer-events-none absolute overflow-visible rounded-[4px] border-2 transition-all ${
-            isSelected ? "z-20" : "z-10"
+          className={`pointer-events-none absolute border transition-colors ${
+            isSelected ? "z-20 outline outline-1 outline-offset-2 outline-ink" : "z-10"
           }`}
         >
-          {/* Optical scan shimmer across active bounding box */}
-          {isSelected && (
-            <div
-              key={`shimmer-${scanPulseKey}`}
-              className="pointer-events-none absolute inset-0 overflow-hidden rounded-[2px]"
-            >
-              <div
-                className="optical-box-shimmer h-full w-full"
-                style={{
-                  background: `linear-gradient(90deg, transparent, ${accentColor}, transparent)`,
-                  opacity: 0.35,
-                }}
-              />
-            </div>
-          )}
-
           <button
             type="button"
             data-finding-pin={idx + 1}
             onClick={() => onSelectFinding(isSelected ? null : idx)}
-            aria-label={`Issue ${idx + 1}: ${f.rule_id} ${f.error_type}`}
-            title={`#${idx + 1} · ${f.rule_id} · ${f.error_type}`}
+            aria-label={`Finding ${labelNum}: ${f.rule_id} ${f.error_type}`}
+            title={`${labelNum} · ${f.rule_id} · ${f.error_type}`}
             style={{
-              backgroundColor: accentColor,
-              left: `${-10 + stackIdx * 24}px`,
-              top: "-11px",
-              ["--pin-ring-color" as string]: isCritical
-                ? "rgba(220, 38, 38, 0.5)"
-                : "rgba(217, 119, 6, 0.5)",
+              backgroundColor: color,
+              left: `${-1 + stackIdx * 24}px`,
+              top: "-18px",
             }}
-            className={`pointer-events-auto absolute flex h-5 min-w-[20px] items-center justify-center rounded-full px-1 font-mono text-[10px] font-bold text-white shadow-sm transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-              isSelected ? "pin-ring-pulse scale-110 ring-2 ring-surface" : ""
+            className={`pointer-events-auto absolute flex h-[18px] min-w-[21px] items-center justify-center rounded-[1px] px-1 font-mono text-[9px] font-medium text-surface transition-opacity hover:opacity-100 focus:outline-none focus-visible:ring-1 focus-visible:ring-ink ${
+              isSelected ? "opacity-100 ring-1 ring-ink" : "opacity-95"
             }`}
           >
-            {idx + 1}
+            {labelNum}
           </button>
         </div>
       );
@@ -178,40 +148,43 @@ export function ArtworkViewer({
   const baseShiftX = panelFocus === "back" ? "-50%" : "0%";
 
   return (
-    <div className="min-w-0 space-y-3">
-      {/* Studio Floating Toolbar (Only allowed +/- zoom icons) */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-hairline bg-surface p-2 shadow-card">
+    <div className="min-w-0">
+      {/* Hairline Proofing Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule bg-surface px-4 py-2.5">
         {!compareOpen ? (
           <>
-            <div className="flex items-center gap-0.5 rounded-lg bg-subtle p-0.5 text-[11px] font-medium">
+            <div className="flex items-center gap-4 text-[12px]">
               {(
                 [
-                  { id: "full", label: "Full" },
+                  { id: "full", label: "Full Sheet" },
                   { id: "front", label: "Front" },
                   { id: "back", label: "Back" },
                 ] as const
-              ).map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handlePanelFocus(item.id)}
-                  className={`min-h-[34px] rounded-md px-2.5 transition-colors ${
-                    panelFocus === item.id
-                      ? "bg-surface text-primary shadow-card"
-                      : "text-muted hover:text-primary"
-                  }`}
-                >
-                  {item.label}
-                </button>
-              ))}
+              ).map((item) => {
+                const active = panelFocus === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handlePanelFocus(item.id)}
+                    className={`min-h-[32px] border-b-2 font-medium transition-colors ${
+                      active
+                        ? "border-ink text-ink"
+                        : "border-transparent text-ink-muted hover:text-ink"
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
             </div>
 
-            <div className="flex flex-wrap items-center gap-1">
+            <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
                 aria-label="Zoom out"
                 onClick={() => setZoom((z) => Math.max(0.75, +(z - 0.25).toFixed(2)))}
-                className="flex min-h-[34px] min-w-[34px] items-center justify-center rounded-lg border border-hairline bg-surface text-secondary hover:bg-subtle hover:text-primary"
+                className="flex min-h-[30px] min-w-[30px] items-center justify-center rounded-[2px] border border-rule bg-surface text-ink-secondary hover:border-ink-muted hover:text-ink"
               >
                 <Minus className="h-3.5 w-3.5" />
               </button>
@@ -221,14 +194,14 @@ export function ArtworkViewer({
                   setZoom(1);
                   setPan({ x: 0, y: 0 });
                 }}
-                className="min-h-[34px] rounded-lg border border-hairline bg-surface px-2.5 font-mono text-[11px] tabular-nums text-secondary hover:bg-subtle"
+                className="min-h-[30px] rounded-[2px] border border-rule bg-surface px-2 font-mono text-[10px] tabular-nums text-ink-secondary hover:border-ink-muted hover:text-ink"
               >
                 {zoom === 1 ? "Fit" : `${Math.round(zoom * 100)}%`}
               </button>
               <button
                 type="button"
                 onClick={() => setZoom(1.5)}
-                className="hidden min-h-[34px] rounded-lg border border-hairline bg-surface px-2.5 font-mono text-[11px] tabular-nums text-secondary hover:bg-subtle sm:inline-flex sm:items-center"
+                className="hidden min-h-[30px] rounded-[2px] border border-rule bg-surface px-2 font-mono text-[10px] tabular-nums text-ink-secondary hover:border-ink-muted hover:text-ink sm:inline-flex sm:items-center"
               >
                 150%
               </button>
@@ -236,7 +209,7 @@ export function ArtworkViewer({
                 type="button"
                 aria-label="Zoom in"
                 onClick={() => setZoom((z) => Math.min(2.5, +(z + 0.25).toFixed(2)))}
-                className="flex min-h-[34px] min-w-[34px] items-center justify-center rounded-lg border border-hairline bg-surface text-secondary hover:bg-subtle hover:text-primary"
+                className="flex min-h-[30px] min-w-[30px] items-center justify-center rounded-[2px] border border-rule bg-surface text-ink-secondary hover:border-ink-muted hover:text-ink"
               >
                 <Plus className="h-3.5 w-3.5" />
               </button>
@@ -244,65 +217,84 @@ export function ArtworkViewer({
               <button
                 type="button"
                 onClick={() => setShowBoxes((b) => !b)}
-                className={`ml-1 min-h-[34px] rounded-lg border px-2.5 font-mono text-[11px] font-medium transition-colors ${
+                className={`ml-1.5 min-h-[30px] rounded-[2px] border px-2.5 font-mono text-[10px] uppercase tracking-[0.06em] transition-colors ${
                   showBoxes
-                    ? "border-accent/40 bg-accent-soft text-accent"
-                    : "border-hairline bg-surface text-muted hover:text-primary"
+                    ? "border-ink bg-ink text-surface"
+                    : "border-rule bg-surface text-ink-muted hover:text-ink"
                 }`}
               >
-                Overlays ({findings.length})
+                Annotations ({findings.length})
               </button>
             </div>
           </>
         ) : (
           <div className="flex w-full flex-wrap items-center justify-between gap-2">
-            <span className="font-mono text-[11px] font-semibold text-primary">
-              Compare · v{previousVersion?.version_number} vs v{version.version_number}
+            <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted">
+              Comparing v{previousVersion?.version_number} vs v{version.version_number}
             </span>
-            <div className="flex items-center gap-1 rounded-lg bg-subtle p-0.5 text-[11px] font-medium">
-              <button
-                type="button"
-                onClick={() => setCompareStyle("side-by-side")}
-                className={`min-h-[34px] rounded-md px-2.5 transition-colors ${
-                  compareStyle === "side-by-side"
-                    ? "bg-surface text-primary shadow-card"
-                    : "text-muted hover:text-primary"
-                }`}
-              >
-                Side-by-Side
-              </button>
-              <button
-                type="button"
-                onClick={() => setCompareStyle("slider")}
-                className={`min-h-[34px] rounded-md px-2.5 transition-colors ${
-                  compareStyle === "slider"
-                    ? "bg-surface text-primary shadow-card"
-                    : "text-muted hover:text-primary"
-                }`}
-              >
-                Slider
-              </button>
+            <div className="flex items-center gap-4 text-[12px]">
+              {(
+                [
+                  { id: "side-by-side", label: "Side-by-Side" },
+                  { id: "slider", label: "Curtain Wipe" },
+                ] as const
+              ).map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => setCompareStyle(m.id)}
+                  className={`min-h-[30px] border-b-2 font-medium transition-colors ${
+                    compareStyle === m.id
+                      ? "border-ink text-ink"
+                      : "border-transparent text-ink-muted hover:text-ink"
+                  }`}
+                >
+                  {m.label}
+                </button>
+              ))}
             </div>
           </div>
         )}
       </div>
 
-      {/* Main Proofing Canvas */}
+      {/* Proof Board Body */}
       {compareOpen && previousVersion ? (
-        <div className="space-y-3">
+        <div className="space-y-4 bg-mat p-4 sm:p-6">
+          {/* Flat Ruled Diff Strip */}
+          <div className="grid grid-cols-1 gap-2 border border-rule bg-surface p-3 sm:grid-cols-3 sm:items-center">
+            <div className="font-mono text-[11px] tabular-nums" style={{ color: "var(--botanical)" }}>
+              {fixedIssues.length} Resolved
+            </div>
+            <div
+              className="font-mono text-[11px] tabular-nums sm:text-center"
+              style={{
+                color:
+                  remainingIssues.length > 0
+                    ? "var(--vermilion)"
+                    : "var(--ink-muted)",
+              }}
+            >
+              {remainingIssues.length} Remaining
+            </div>
+            <div className="font-mono text-[10px] text-ink-secondary sm:text-right break-words">
+              {fixedIssues.length > 0
+                ? fixedIssues
+                    .map((f) => `${f.found} → ${f.expected}`)
+                    .slice(0, 2)
+                    .join(" · ")
+                : `v${previousVersion.version_number} → v${version.version_number}`}
+            </div>
+          </div>
+
           {compareStyle === "side-by-side" ? (
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-              <div className="overflow-hidden rounded-2xl border border-hairline bg-surface shadow-card">
-                <div className="flex items-center justify-between border-b border-hairline px-3 py-2 text-[11px]">
-                  <span className="font-mono font-semibold text-secondary">
-                    v{previousVersion.version_number} Before
-                  </span>
-                  <span className="font-mono tabular-nums text-muted">
-                    {previousVersion.check_findings.length} err
-                  </span>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div className="border border-rule bg-surface">
+                <div className="flex items-center justify-between border-b border-rule px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-muted">
+                  <span>v{previousVersion.version_number} · Prior</span>
+                  <span>{previousVersion.check_findings.length} flags</span>
                 </div>
-                <div className="studio-dot-grid p-2.5">
-                  <div className="relative overflow-hidden rounded-lg bg-surface">
+                <div className="p-3">
+                  <div className="relative overflow-hidden border border-rule bg-surface">
                     <img
                       src={resolveAssetUrl(previousVersion.image_url)}
                       alt={previousVersion.filename}
@@ -320,10 +312,10 @@ export function ArtworkViewer({
                               left: `${xmin / 10}%`,
                               width: `${Math.max((xmax - xmin) / 10, 2)}%`,
                               height: `${Math.max((ymax - ymin) / 10, 1.8)}%`,
-                              borderColor: "var(--danger)",
-                              backgroundColor: "var(--danger-soft)",
+                              borderColor: "var(--vermilion)",
+                              backgroundColor: "var(--vermilion-soft)",
                             }}
-                            className="absolute rounded-[3px] border-2"
+                            className="absolute border"
                           />
                         );
                       })}
@@ -331,17 +323,13 @@ export function ArtworkViewer({
                 </div>
               </div>
 
-              <div className="overflow-hidden rounded-2xl border border-accent/50 bg-surface shadow-card">
-                <div className="flex items-center justify-between border-b border-hairline bg-accent-soft px-3 py-2 text-[11px]">
-                  <span className="font-mono font-semibold text-accent">
-                    v{version.version_number} After
-                  </span>
-                  <span className="font-mono font-medium tabular-nums text-accent">
-                    {findings.length} err
-                  </span>
+              <div className="border border-ink bg-surface">
+                <div className="flex items-center justify-between border-b border-rule px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-ink">
+                  <span>v{version.version_number} · Revised</span>
+                  <span>{findings.length} flags</span>
                 </div>
-                <div className="studio-dot-grid p-2.5">
-                  <div className="relative overflow-hidden rounded-lg bg-surface">
+                <div className="p-3">
+                  <div className="relative border border-rule bg-surface">
                     <img
                       src={resolveAssetUrl(version.image_url)}
                       alt={version.filename}
@@ -353,8 +341,8 @@ export function ArtworkViewer({
               </div>
             </div>
           ) : (
-            <div className="overflow-hidden rounded-2xl border border-hairline bg-surface shadow-card">
-              <div className="studio-dot-grid p-3">
+            <div className="border border-rule bg-surface p-3 sm:p-5">
+              <div className="crop-marks mx-auto max-w-[760px]">
                 <div
                   ref={sliderRef}
                   onPointerDown={(e) => {
@@ -369,7 +357,7 @@ export function ArtworkViewer({
                   onPointerUp={() => {
                     draggingSlider.current = false;
                   }}
-                  className="relative cursor-ew-resize select-none touch-none overflow-hidden rounded-xl border border-hairline bg-surface"
+                  className="relative cursor-ew-resize select-none touch-none overflow-hidden border border-rule bg-surface"
                 >
                   <img
                     src={resolveAssetUrl(version.image_url)}
@@ -388,161 +376,77 @@ export function ArtworkViewer({
                       className="block h-auto w-full"
                     />
                   </div>
-                  <span className="pointer-events-none absolute left-3 top-3 rounded bg-black/70 px-2 py-0.5 font-mono text-[10px] font-semibold text-white">
-                    v{previousVersion.version_number} Before
+                  <span className="pointer-events-none absolute left-2.5 top-2.5 rounded-[1px] bg-ink/85 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-surface">
+                    v{previousVersion.version_number} Prior
                   </span>
-                  <span className="pointer-events-none absolute right-3 top-3 rounded bg-accent px-2 py-0.5 font-mono text-[10px] font-semibold text-accent-fg">
-                    v{version.version_number} After
+                  <span className="pointer-events-none absolute right-2.5 top-2.5 rounded-[1px] bg-action px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-action-fg">
+                    v{version.version_number} Revised
                   </span>
+                  {/* Crisp 1px Vertical Hairline Curtain Divider */}
                   <div
-                    style={{ left: `${sliderPct}%` }}
-                    className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-accent"
+                    style={{ left: `${sliderPct}%`, backgroundColor: "var(--ink-primary)" }}
+                    className="pointer-events-none absolute inset-y-0 w-px -translate-x-1/2"
                   >
-                    <div className="absolute left-1/2 top-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-surface bg-accent font-mono text-[10px] font-bold text-accent-fg shadow-float">
-                      ↔
+                    <div className="absolute left-1/2 top-1/2 flex h-10 w-6 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-0.5 rounded-[2px] border border-ink bg-surface">
+                      <span className="h-3 w-px bg-ink" />
                     </div>
                   </div>
                 </div>
               </div>
-              <p className="border-t border-hairline px-3 py-2 text-center text-[11px] text-muted">
-                Drag slider left or right to compare v{previousVersion.version_number} and v{version.version_number}
+              <p className="mt-3 text-center font-mono text-[10px] uppercase tracking-[0.08em] text-ink-muted">
+                Drag divider horizontally to wipe between revisions
               </p>
             </div>
           )}
-
-          {/* Structured Diff Summary */}
-          <div className="rounded-xl border border-hairline bg-surface p-4 shadow-card">
-            <div className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted">
-              Diff Summary · v{previousVersion.version_number} → v{version.version_number}
-            </div>
-            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div
-                className="rounded-lg border p-3"
-                style={{
-                  backgroundColor: "var(--pass-soft)",
-                  borderColor: "var(--pass)",
-                }}
-              >
-                <div
-                  className="text-[11px] font-semibold uppercase tracking-[0.06em]"
-                  style={{ color: "var(--pass)" }}
-                >
-                  Resolved ({fixedIssues.length})
-                </div>
-                {fixedIssues.length === 0 ? (
-                  <p className="mt-1.5 text-xs text-secondary">
-                    No prior defects resolved in v{version.version_number}.
-                  </p>
-                ) : (
-                  <ul className="mt-2 space-y-1.5">
-                    {fixedIssues.map((f, idx) => (
-                      <li key={idx} className="text-xs text-primary">
-                        <span className="font-mono text-[11px] font-semibold">
-                          {f.error_type}
-                        </span>
-                        <span className="mt-0.5 block font-mono text-[11px] text-secondary break-words">
-                          {f.found} → {f.expected}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-
-              <div
-                className="rounded-lg border p-3"
-                style={{
-                  backgroundColor:
-                    remainingIssues.length > 0
-                      ? "var(--danger-soft)"
-                      : "var(--bg-subtle)",
-                  borderColor:
-                    remainingIssues.length > 0
-                      ? "var(--danger)"
-                      : "var(--border-hairline)",
-                }}
-              >
-                <div
-                  className="text-[11px] font-semibold uppercase tracking-[0.06em]"
-                  style={{
-                    color:
-                      remainingIssues.length > 0
-                        ? "var(--danger)"
-                        : "var(--text-secondary)",
-                  }}
-                >
-                  Remaining ({remainingIssues.length})
-                </div>
-                {remainingIssues.length === 0 ? (
-                  <p className="mt-1.5 text-xs text-secondary">
-                    Zero remaining or newly introduced defects.
-                  </p>
-                ) : (
-                  <ul className="mt-2 space-y-1.5">
-                    {remainingIssues.map((f, idx) => (
-                      <li key={idx} className="text-xs text-primary">
-                        <span className="font-mono text-[11px] font-semibold">
-                          {f.error_type}
-                        </span>
-                        <span className="block text-[11px] text-secondary break-words">
-                          {f.detail}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            </div>
-          </div>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-hairline bg-surface shadow-card">
-          <div
-            onPointerDown={handleCanvasPointerDown}
-            onPointerMove={handleCanvasPointerMove}
-            onPointerUp={handleCanvasPointerUp}
-            onPointerCancel={handleCanvasPointerUp}
-            className={`studio-dot-grid relative h-[52vh] min-h-[340px] overflow-hidden touch-none lg:h-[calc(100vh-225px)] lg:min-h-[520px] ${
-              zoom > 1 || panelFocus !== "full"
-                ? isPanning
-                  ? "cursor-grabbing"
-                  : "cursor-grab"
-                : "cursor-default"
-            }`}
-          >
-            <div className="flex h-full w-full items-center justify-center p-4">
-              <div
-                style={{
-                  transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
-                  transformOrigin: "center center",
-                }}
-                className="relative w-full max-w-[960px] transition-transform duration-150 ease-out"
-              >
-                <div className="overflow-hidden rounded-lg border border-hairline bg-surface shadow-card">
-                  <div
-                    className={`relative ${imageWidthClass}`}
-                    style={{ transform: `translateX(${baseShiftX})` }}
-                  >
-                    <img
-                      src={resolveAssetUrl(version.image_url)}
-                      alt={version.filename}
-                      draggable={false}
-                      className="block h-auto w-full select-none"
-                    />
-                    {renderOverlayBoxes(findings)}
-                  </div>
+        <div
+          onPointerDown={handleCanvasPointerDown}
+          onPointerMove={handleCanvasPointerMove}
+          onPointerUp={handleCanvasPointerUp}
+          onPointerCancel={handleCanvasPointerUp}
+          className={`relative h-[52vh] min-h-[340px] overflow-hidden bg-mat touch-none lg:h-[calc(100vh-176px)] lg:min-h-[540px] ${
+            zoom > 1 || panelFocus !== "full"
+              ? isPanning
+                ? "cursor-grabbing"
+                : "cursor-grab"
+              : "cursor-default"
+          }`}
+        >
+          <div className="flex h-full w-full items-center justify-center p-5 sm:p-8">
+            <div
+              style={{
+                transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
+                transformOrigin: "center center",
+              }}
+              className="crop-marks relative w-full max-w-[920px] transition-transform duration-150 ease-out"
+            >
+              <div className="overflow-hidden border border-rule bg-surface">
+                <div
+                  className={`relative ${imageWidthClass}`}
+                  style={{ transform: `translateX(${baseShiftX})` }}
+                >
+                  <img
+                    src={resolveAssetUrl(version.image_url)}
+                    alt={version.filename}
+                    draggable={false}
+                    className="block h-auto w-full select-none"
+                  />
+                  {renderOverlayBoxes(findings)}
                 </div>
               </div>
             </div>
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-hairline px-3.5 py-2 text-[11px] text-muted">
-            <span className="truncate font-mono">{version.filename}</span>
-            <span>
-              {zoom > 1 ? "Drag to pan · " : ""}Click a pin to spotlight issue
-            </span>
           </div>
         </div>
       )}
+
+      {/* Sheet Margin Caption */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-rule bg-surface px-4 py-2 font-mono text-[10px] text-ink-muted">
+        <span className="truncate">{version.filename}</span>
+        <span>
+          {zoom > 1 ? "Drag to pan · " : ""}Click index tag to inspect finding
+        </span>
+      </div>
     </div>
   );
 }

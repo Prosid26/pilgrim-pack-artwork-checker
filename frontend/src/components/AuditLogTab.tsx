@@ -8,103 +8,86 @@ import {
 } from "@/lib/format";
 import type { AuditLogEntry } from "@/lib/types";
 
-function actionStyle(action: string): { bg: string; color: string } {
+function actionColor(action: string): string {
   switch (action) {
     case "MARKED_READY_TO_PRINT":
-      return { bg: "var(--accent)", color: "var(--accent-fg)" };
     case "APPROVED":
-      return { bg: "var(--pass-soft)", color: "var(--pass)" };
+      return "var(--botanical)";
     case "REJECTED":
-      return { bg: "var(--warn-soft)", color: "var(--warn)" };
+      return "var(--ochre)";
     case "UPLOADED":
-      return { bg: "var(--info-soft)", color: "var(--info)" };
+      return "var(--pressblue)";
     default:
-      return { bg: "var(--bg-subtle)", color: "var(--text-secondary)" };
+      return "var(--ink-muted)";
   }
 }
 
 export function AuditLogTab({ logs }: { logs: AuditLogEntry[] }) {
   return (
-    <div className="min-w-0 space-y-3">
-      <div
-        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-[12px]"
-        style={{
-          backgroundColor: "var(--pass-soft)",
-          borderColor: "var(--pass)",
-        }}
-      >
-        <span className="text-primary">
-          <strong className="font-semibold">Append-only SHA-256 chain</strong>{" "}
-          protected by DB triggers.
+    <div className="min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule bg-mat/40 px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted">
+        <span style={{ color: "var(--botanical)" }}>
+          Append-Only SHA-256 Chain
         </span>
-        <span className="rounded bg-surface px-2 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-primary">
-          {logs.length} blocks
-        </span>
+        <span className="tabular-nums text-ink">{logs.length} Entries</span>
       </div>
 
-      <div className="divide-y divide-hairline overflow-hidden rounded-xl border border-hairline bg-surface shadow-card">
-        {logs.map((entry) => {
-          const st = actionStyle(entry.action);
-          return (
-            <div key={entry.id} className="min-w-0 p-3.5 text-[12px]">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="font-mono text-[10px] font-semibold tabular-nums text-caption">
-                    #{entry.seq}
-                  </span>
-                  <span
-                    className="rounded px-2 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-[0.06em]"
-                    style={{ backgroundColor: st.bg, color: st.color }}
-                  >
-                    {entry.action.replace(/_/g, " ")}
-                  </span>
-                  {entry.version_number != null && (
-                    <span className="rounded bg-subtle px-1.5 py-0.5 font-mono text-[10px] font-semibold text-secondary">
-                      v{entry.version_number}
-                    </span>
-                  )}
-                </div>
-                <div className="flex items-center gap-2 font-mono text-[10px] tabular-nums text-muted">
-                  {entry.duration_seconds != null && (
-                    <span className="rounded bg-subtle px-1.5 py-0.5 text-secondary">
-                      {formatDuration(entry.duration_seconds)}
-                    </span>
-                  )}
-                  <span>{formatTimestamp(entry.timestamp_iso)}</span>
-                </div>
-              </div>
-
-              <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-secondary">
-                <span className="font-medium text-primary">
-                  {entry.actor_name}
+      <div className="divide-y divide-rule">
+        {logs.map((entry) => (
+          <div key={entry.id} className="min-w-0 px-4 py-3.5 text-[12px]">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <div className="flex flex-wrap items-baseline gap-2">
+                <span className="font-mono text-[10px] tabular-nums text-ink-faint">
+                  #{String(entry.seq).padStart(2, "0")}
                 </span>
-                <span className="text-caption">·</span>
-                <span className="text-[11px] text-muted">
-                  {formatRoleLabel(entry.actor_role)}
-                </span>
-              </div>
-
-              {entry.comment && (
-                <p className="mt-1 text-[12px] leading-relaxed text-secondary break-words">
-                  {entry.comment}
-                </p>
-              )}
-
-              <div className="mt-2 flex flex-wrap items-center gap-1.5 rounded-lg bg-subtle/70 px-2.5 py-1.5 font-mono text-[10px] text-muted">
-                <span className="break-all" title={entry.prev_hash}>
-                  {truncateHash(entry.prev_hash)}
-                </span>
-                <span className="text-caption">→</span>
                 <span
-                  className="break-all font-semibold text-primary"
-                  title={entry.entry_hash}
+                  className="font-mono text-[10px] font-medium uppercase tracking-[0.06em]"
+                  style={{ color: actionColor(entry.action) }}
                 >
-                  {truncateHash(entry.entry_hash)}
+                  {entry.action.replace(/_/g, " ")}
                 </span>
+                {entry.version_number != null && (
+                  <span className="font-mono text-[10px] text-ink-muted">
+                    v{entry.version_number}
+                  </span>
+                )}
+              </div>
+              <div className="flex items-baseline gap-2 font-mono text-[10px] tabular-nums text-ink-muted">
+                {entry.duration_seconds != null && (
+                  <span>{formatDuration(entry.duration_seconds)}</span>
+                )}
+                <span>{formatTimestamp(entry.timestamp_iso)}</span>
               </div>
             </div>
-          );
-        })}
+
+            <div className="mt-1 flex flex-wrap items-baseline gap-1.5 text-ink-secondary">
+              <span className="font-medium text-ink">{entry.actor_name}</span>
+              <span className="text-ink-faint">·</span>
+              <span className="font-mono text-[10px] text-ink-muted">
+                {formatRoleLabel(entry.actor_role)}
+              </span>
+            </div>
+
+            {entry.comment && (
+              <p className="mt-1 text-[12px] leading-relaxed text-ink-secondary break-words">
+                {entry.comment}
+              </p>
+            )}
+
+            <div className="mt-2 flex flex-wrap items-center gap-1.5 font-mono text-[10px] text-ink-muted">
+              <span className="break-all" title={entry.prev_hash}>
+                {truncateHash(entry.prev_hash)}
+              </span>
+              <span className="text-ink-faint">→</span>
+              <span
+                className="break-all font-medium text-ink"
+                title={entry.entry_hash}
+              >
+                {truncateHash(entry.entry_hash)}
+              </span>
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );

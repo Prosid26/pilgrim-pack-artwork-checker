@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { API_BASE_URL } from "@/lib/api";
-import { ALL_CHECK_RULES, buildExecutiveVerdict } from "@/lib/rules";
+import { ALL_CHECK_RULES, buildPreflightSummary } from "@/lib/rules";
 import type { ArtworkVersion, Finding } from "@/lib/types";
 
 export function CheckReportTab({
@@ -21,12 +21,12 @@ export function CheckReportTab({
 
   const findings = version.check_findings || [];
   const leg = version.legibility_metrics || {};
-  const verdict = buildExecutiveVerdict(version);
+  const summary = buildPreflightSummary(version);
 
-  const critical = findings
+  const blocking = findings
     .map((f, idx) => ({ f, idx }))
     .filter(({ f }) => f.severity === "CRITICAL");
-  const warnings = findings
+  const advisory = findings
     .map((f, idx) => ({ f, idx }))
     .filter(({ f }) => f.severity !== "CRITICAL");
 
@@ -41,11 +41,12 @@ export function CheckReportTab({
     }
   }, [selectedFindingIdx]);
 
-  const renderFindingCard = ({ f, idx }: { f: Finding; idx: number }) => {
+  const renderRow = ({ f, idx }: { f: Finding; idx: number }) => {
     const isSelected = selectedFindingIdx === idx;
-    const isCritical = f.severity === "CRITICAL";
-    const accentColor = isCritical ? "var(--danger)" : "var(--warn)";
-    const softBg = isCritical ? "var(--danger-soft)" : "var(--warn-soft)";
+    const isBlocking = f.severity === "CRITICAL";
+    const color = isBlocking ? "var(--vermilion)" : "var(--ochre)";
+    const tint = isBlocking ? "var(--vermilion-soft)" : "var(--ochre-soft)";
+    const num = String(idx + 1).padStart(2, "0");
 
     return (
       <button
@@ -56,189 +57,152 @@ export function CheckReportTab({
         type="button"
         onClick={() => onSelectFinding(isSelected ? null : idx)}
         style={{
-          borderColor: isSelected ? accentColor : undefined,
-          backgroundColor: isSelected ? softBg : undefined,
+          backgroundColor: isSelected ? tint : undefined,
         }}
-        className={`w-full min-w-0 rounded-xl border border-hairline bg-surface p-3.5 text-left transition-all hover:border-muted/50 focus:outline-none ${
-          isSelected ? "shadow-card" : ""
+        className={`w-full min-w-0 border-b border-rule px-4 py-3.5 text-left transition-colors hover:bg-mat/50 focus:outline-none ${
+          isSelected ? "border-l-2" : ""
         }`}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
             <span
-              style={{ backgroundColor: accentColor }}
-              className="flex h-5 min-w-[20px] items-center justify-center rounded-full px-1 font-mono text-[10px] font-bold text-white"
+              className="flex h-[18px] min-w-[21px] items-center justify-center rounded-[1px] px-1 font-mono text-[9px] font-medium text-surface"
+              style={{ backgroundColor: color }}
             >
-              {idx + 1}
+              {num}
             </span>
             <span
-              className="rounded px-2 py-0.5 font-mono text-[10px] font-semibold"
-              style={{ backgroundColor: softBg, color: accentColor }}
+              className="font-mono text-[10px] font-medium uppercase tracking-[0.06em]"
+              style={{ color }}
             >
               {f.rule_id}
             </span>
-            <span className="truncate font-mono text-[10px] font-medium text-muted">
+            <span className="truncate font-mono text-[10px] text-ink-muted">
               {f.error_type}
             </span>
           </div>
           {f.bbox && (
-            <span className="shrink-0 font-mono text-[10px] text-muted">
-              {isSelected ? "Pinned" : "Locate"}
+            <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-ink-faint">
+              {isSelected ? "Selected" : "Locate"}
             </span>
           )}
         </div>
 
-        <p className="mt-2 text-[13px] leading-relaxed text-primary break-words">
+        <p className="mt-2 text-[13px] leading-relaxed text-ink break-words">
           {f.detail}
         </p>
 
-        <div className="mt-2.5 grid grid-cols-1 gap-2 rounded-lg border border-hairline bg-subtle/60 p-2.5 text-[11px] sm:grid-cols-2">
-          <div className="min-w-0">
-            <span className="block text-[9px] font-medium uppercase tracking-[0.12em] text-caption">
-              Expected
-            </span>
-            <span
-              className="mt-0.5 block font-mono font-medium break-words"
-              style={{ color: "var(--pass)" }}
-            >
-              {f.expected}
-            </span>
-          </div>
-          <div className="min-w-0">
-            <span className="block text-[9px] font-medium uppercase tracking-[0.12em] text-caption">
-              Found on Pack
-            </span>
-            <span
-              className="mt-0.5 block font-mono font-medium break-words"
-              style={{ color: accentColor }}
-            >
-              {f.found}
-            </span>
-          </div>
+        <div className="mt-2.5 flex flex-wrap items-baseline gap-x-2 gap-y-1 border-t border-rule/70 pt-2 font-mono text-[11px]">
+          <span style={{ color: "var(--botanical)" }} className="break-words">
+            {f.expected}
+          </span>
+          <span className="text-ink-faint">→</span>
+          <span style={{ color }} className="break-words">
+            {f.found}
+          </span>
         </div>
       </button>
     );
   };
 
+  const noteBorderColor =
+    summary.tone === "pass"
+      ? "var(--botanical)"
+      : summary.tone === "danger"
+      ? "var(--vermilion)"
+      : "var(--ochre)";
+
   return (
-    <div className="min-w-0 space-y-3.5">
-      {/* Executive Verdict Banner (Zero decorative icons) */}
-      <div
-        className="rounded-xl border p-4"
-        style={{
-          backgroundColor:
-            verdict.tone === "pass"
-              ? "var(--pass-soft)"
-              : verdict.tone === "danger"
-              ? "var(--danger-soft)"
-              : "var(--warn-soft)",
-          borderColor:
-            verdict.tone === "pass"
-              ? "var(--pass)"
-              : verdict.tone === "danger"
-              ? "var(--danger)"
-              : "var(--warn)",
-        }}
-      >
-        <div className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted">
-          Executive Verdict
+    <div className="min-w-0 divide-y divide-rule">
+      {/* Calm Editorial Preflight Note */}
+      <div className="px-4 py-4">
+        <div
+          className="border-l-2 pl-3"
+          style={{ borderColor: noteBorderColor }}
+        >
+          <p className="font-serif text-[16px] font-medium leading-snug text-ink">
+            {summary.headline}
+          </p>
+          <p className="mt-1 text-[12px] leading-relaxed text-ink-secondary">
+            {summary.body}
+          </p>
         </div>
-        <p className="mt-1 text-[14px] font-semibold tracking-[-0.01em] text-primary">
-          {verdict.headline}
-        </p>
-        <p className="mt-1 text-[13px] leading-relaxed text-secondary">
-          {verdict.body}
-        </p>
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-hairline/70 pt-2.5">
-          <span className="text-[10px] text-muted">
-            Automated checks assist reviewers — human sign-offs required for press.
-          </span>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-ink-muted">
+          <span>Automated check assists reviewers — human sign-off required.</span>
           <a
             href={`${API_BASE_URL}/api/artworks/${artworkId}/export-csv?version_id=${version.id}`}
-            className="inline-flex min-h-[32px] items-center rounded-md border border-hairline bg-surface px-2.5 text-[11px] font-medium text-primary hover:bg-subtle whitespace-nowrap"
+            className="font-mono text-[10px] uppercase tracking-[0.06em] text-ink underline decoration-rule underline-offset-4 hover:decoration-ink whitespace-nowrap"
           >
             Export Check Report (CSV)
           </a>
         </div>
       </div>
 
-      {/* Critical */}
-      {critical.length > 0 && (
-        <div className="space-y-2">
-          <div
-            className="flex items-center justify-between px-0.5 text-[10px] font-semibold uppercase tracking-[0.12em]"
-            style={{ color: "var(--danger)" }}
-          >
-            <span>Critical Errors ({critical.length})</span>
-            <span className="font-normal normal-case tracking-normal text-muted">
-              Blocks print release
+      {/* Blocking Group */}
+      {blocking.length > 0 && (
+        <div>
+          <div className="flex items-center justify-between bg-mat/60 px-4 py-2 font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-ink-secondary">
+            <span style={{ color: "var(--vermilion)" }}>
+              Blocking ({blocking.length})
             </span>
+            <span>Must resolve before press</span>
           </div>
-          {critical.map(renderFindingCard)}
+          <div className="border-t border-rule">{blocking.map(renderRow)}</div>
         </div>
       )}
 
-      {/* Warnings */}
-      {warnings.length > 0 && (
-        <div className="space-y-2">
-          <div
-            className="flex items-center justify-between px-0.5 text-[10px] font-semibold uppercase tracking-[0.12em]"
-            style={{ color: "var(--warn)" }}
-          >
-            <span>Warnings ({warnings.length})</span>
-            <span className="font-normal normal-case tracking-normal text-muted">
-              Review required
+      {/* Advisory Group */}
+      {advisory.length > 0 && (
+        <div>
+          <div className="flex items-center justify-between bg-mat/60 px-4 py-2 font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-ink-secondary">
+            <span style={{ color: "var(--ochre)" }}>
+              Advisory ({advisory.length})
             </span>
+            <span>Reviewer attention</span>
           </div>
-          {warnings.map(renderFindingCard)}
+          <div className="border-t border-rule">{advisory.map(renderRow)}</div>
         </div>
       )}
 
-      {/* OpenCV Legibility Strip */}
-      <div className="rounded-xl border border-hairline bg-surface p-3.5">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted">
-            OpenCV Legibility · Rule 2.1
-          </span>
-          <span className="rounded bg-subtle px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-muted">
-            min {(leg.threshold ?? 0.8).toFixed(2)}×
-          </span>
+      {/* Compact Legibility Spec Strip */}
+      <div className="px-4 py-4">
+        <div className="mb-2.5 flex items-baseline justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted">
+          <span>Type Legibility · Rule 2.1</span>
+          <span>Min {(leg.threshold ?? 0.8).toFixed(2)}×</span>
         </div>
-        <div className="mt-2.5 grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-3 divide-x divide-rule border border-rule bg-surface">
           {[
             { label: "Ingredients", px: leg.ingredients_px, sub: "Baseline", bad: false },
             {
-              label: "MRP Line",
+              label: "MRP",
               px: leg.mrp_px,
-              sub: leg.mrp_ratio != null ? `${leg.mrp_ratio.toFixed(2)}× base` : "N/A",
+              sub: leg.mrp_ratio != null ? `${leg.mrp_ratio.toFixed(2)}×` : "—",
               bad: Boolean(leg.mrp_too_small),
             },
             {
               label: "Net Qty",
               px: leg.net_qty_px,
-              sub: leg.net_qty_ratio != null ? `${leg.net_qty_ratio.toFixed(2)}× base` : "N/A",
+              sub: leg.net_qty_ratio != null ? `${leg.net_qty_ratio.toFixed(2)}×` : "—",
               bad: Boolean(leg.net_qty_too_small),
             },
           ].map((m) => (
             <div
               key={m.label}
-              className="rounded-lg border border-hairline bg-subtle/60 p-2.5"
-              style={
-                m.bad
-                  ? { backgroundColor: "var(--danger-soft)", borderColor: "var(--danger)" }
-                  : undefined
-              }
+              className="p-2.5"
+              style={m.bad ? { backgroundColor: "var(--vermilion-soft)" } : undefined}
             >
-              <div className="text-[10px] text-muted">{m.label}</div>
-              <div
-                className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-primary"
-                style={m.bad ? { color: "var(--danger)" } : undefined}
-              >
-                {m.px != null ? `${m.px} px` : "—"}
+              <div className="font-mono text-[9px] uppercase tracking-[0.08em] text-ink-muted">
+                {m.label}
               </div>
               <div
-                className="font-mono text-[10px] tabular-nums"
-                style={{ color: m.bad ? "var(--danger)" : "var(--pass)" }}
+                className="mt-1 font-serif text-[18px] font-medium leading-none tabular-nums text-ink"
+                style={m.bad ? { color: "var(--vermilion)" } : undefined}
+              >
+                {m.px != null ? `${m.px}px` : "—"}
+              </div>
+              <div
+                className="mt-1 font-mono text-[10px] tabular-nums"
+                style={{ color: m.bad ? "var(--vermilion)" : "var(--botanical)" }}
               >
                 {m.sub}
               </div>
@@ -247,35 +211,34 @@ export function CheckReportTab({
         </div>
       </div>
 
-      {/* Collapsible Passed Rules */}
-      <div className="overflow-hidden rounded-xl border border-hairline bg-surface">
+      {/* Collapsible Passed Checks */}
+      <div>
         <button
           type="button"
           onClick={() => setPassedOpen((o) => !o)}
-          className="flex min-h-[42px] w-full items-center justify-between px-3.5 py-2.5 text-left text-[12px] font-semibold text-primary hover:bg-subtle/60"
+          className="flex min-h-[42px] w-full items-center justify-between px-4 py-2.5 text-left text-[12px] font-medium text-ink hover:bg-mat/50"
         >
-          <span className="inline-flex items-center gap-2">
-            <span
-              className="h-1.5 w-1.5 rounded-full"
-              style={{ backgroundColor: "var(--pass)" }}
-            />
-            Passed Rules ({passedRules.length}/{ALL_CHECK_RULES.length})
+          <span>
+            Passed Checks{" "}
+            <span className="font-mono text-[11px] tabular-nums text-ink-muted">
+              ({passedRules.length}/{ALL_CHECK_RULES.length})
+            </span>
           </span>
-          <span className="font-mono text-xs text-muted">
+          <span className="font-mono text-xs text-ink-muted">
             {passedOpen ? "−" : "+"}
           </span>
         </button>
         {passedOpen && (
-          <ul className="divide-y divide-hairline border-t border-hairline">
+          <ul className="divide-y divide-rule border-t border-rule bg-mat/25">
             {passedRules.map((rule) => (
               <li
                 key={rule.id}
-                className="flex items-start gap-2.5 px-3.5 py-2 text-[12px]"
+                className="flex items-baseline gap-3 px-4 py-2 text-[12px]"
               >
-                <span className="font-mono text-[10px] font-semibold text-muted whitespace-nowrap">
+                <span className="font-mono text-[10px] text-ink-muted whitespace-nowrap">
                   {rule.id}
                 </span>
-                <span className="text-secondary">{rule.label}</span>
+                <span className="text-ink-secondary">{rule.label}</span>
               </li>
             ))}
           </ul>

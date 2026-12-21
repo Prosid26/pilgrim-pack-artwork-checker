@@ -14,27 +14,27 @@ export function AutoCheckBadge({
   if (status === "AUTO_PASS" || issueCount === 0) {
     return (
       <span
-        className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 font-mono text-[10px] font-medium tabular-nums whitespace-nowrap"
-        style={{ backgroundColor: "var(--pass-soft)", color: "var(--pass)" }}
+        className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium tabular-nums whitespace-nowrap"
+        style={{ color: "var(--botanical)" }}
       >
         <span
-          className="h-1.5 w-1.5 shrink-0 rounded-full"
-          style={{ backgroundColor: "var(--pass)" }}
+          className="h-[5px] w-[5px] shrink-0"
+          style={{ backgroundColor: "var(--botanical)" }}
         />
-        {compact ? "Clean" : "0 Defects"}
+        {compact ? "Clean" : "0 preflight flags"}
       </span>
     );
   }
   return (
     <span
-      className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 font-mono text-[10px] font-medium tabular-nums whitespace-nowrap"
-      style={{ backgroundColor: "var(--danger-soft)", color: "var(--danger)" }}
+      className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium tabular-nums whitespace-nowrap"
+      style={{ color: "var(--vermilion)" }}
     >
       <span
-        className="h-1.5 w-1.5 shrink-0 rounded-full"
-        style={{ backgroundColor: "var(--danger)" }}
+        className="h-[5px] w-[5px] shrink-0"
+        style={{ backgroundColor: "var(--vermilion)" }}
       />
-      {issueCount} {issueCount === 1 ? "Defect" : "Defects"}
+      {issueCount} {issueCount === 1 ? "defect" : "defects"}
     </span>
   );
 }
@@ -49,63 +49,66 @@ export function WorkflowBadge({
   switch (status) {
     case "READY_TO_PRINT":
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-accent px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.04em] text-accent-fg whitespace-nowrap">
-          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent-fg/80" />
-          {labelOverride || "Ready to Print"}
+        <span
+          className="inline-flex items-center rounded-[2px] border px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.06em] whitespace-nowrap"
+          style={{
+            backgroundColor: "var(--botanical-soft)",
+            borderColor: "var(--botanical)",
+            color: "var(--botanical)",
+          }}
+        >
+          {labelOverride || "Cleared for Press"}
         </span>
       );
     case "CHANGES_REQUESTED":
       return (
         <span
-          className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.04em] whitespace-nowrap"
-          style={{ backgroundColor: "var(--warn-soft)", color: "var(--warn)" }}
+          className="inline-flex items-center rounded-[2px] border px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.06em] whitespace-nowrap"
+          style={{
+            backgroundColor: "var(--ochre-soft)",
+            borderColor: "var(--ochre)",
+            color: "var(--ochre)",
+          }}
         >
-          <span
-            className="h-1.5 w-1.5 shrink-0 rounded-full"
-            style={{ backgroundColor: "var(--warn)" }}
-          />
-          {labelOverride || "Changes Req"}
+          {labelOverride || "Held for Revision"}
         </span>
       );
     case "SUPERSEDED":
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-subtle px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-[0.04em] text-muted ring-1 ring-inset ring-hairline whitespace-nowrap">
-          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-caption" />
+        <span className="inline-flex items-center rounded-[2px] border border-rule bg-mat px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.06em] text-ink-muted whitespace-nowrap">
           {labelOverride || "Superseded"}
         </span>
       );
     default:
       return (
         <span
-          className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.04em] whitespace-nowrap"
-          style={{ backgroundColor: "var(--info-soft)", color: "var(--info)" }}
+          className="inline-flex items-center rounded-[2px] border px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.06em] whitespace-nowrap"
+          style={{
+            backgroundColor: "var(--pressblue-soft)",
+            borderColor: "var(--pressblue)",
+            color: "var(--pressblue)",
+          }}
         >
-          <span
-            className="h-1.5 w-1.5 shrink-0 rounded-full"
-            style={{ backgroundColor: "var(--info)" }}
-          />
-          {labelOverride || "In Review"}
+          {labelOverride || "In Sign-Off"}
         </span>
       );
   }
 }
 
-export function StepDots({
+export function SignOffRuler({
   completedSteps,
   workflowStatus,
-  showCount = true,
-  variant = "dots",
+  showCount = false,
 }: {
   completedSteps: number;
   workflowStatus: string;
   showCount?: boolean;
-  variant?: "dots" | "bars";
 }) {
   const doneTotal = workflowStatus === "READY_TO_PRINT" ? 5 : completedSteps;
   return (
     <div
       className="inline-flex items-center gap-2"
-      aria-label={`${doneTotal} of 5 approvals complete`}
+      aria-label={`${doneTotal} of 5 sign-offs complete`}
     >
       <div className="flex items-center gap-1">
         {WORKFLOW_STEPS.map((step) => {
@@ -117,43 +120,37 @@ export function StepDots({
           const isRejected =
             workflowStatus === "CHANGES_REQUESTED" && step.num === 1;
 
-          const bg = isDone
-            ? "var(--pass)"
+          const color = isDone
+            ? "var(--botanical)"
             : isRejected
-            ? "var(--warn)"
+            ? "var(--ochre)"
             : isCurrent
-            ? "var(--info)"
-            : "var(--border-hairline)";
+            ? "var(--pressblue)"
+            : "var(--border-rule)";
 
           const stateText = isDone
-            ? "Approved"
+            ? "Signed off"
             : isRejected
-            ? "Changes requested"
+            ? "Held for revision"
             : isCurrent
-            ? "Waiting here"
+            ? "Awaiting sign-off"
             : "Pending";
 
-          return variant === "bars" ? (
+          return (
             <span
               key={step.num}
-              title={`Step 0${step.num} · ${step.label}: ${stateText}`}
-              className="h-[3px] w-4 rounded-full transition-colors"
-              style={{ backgroundColor: bg }}
-            />
-          ) : (
-            <span
-              key={step.num}
-              title={`Step 0${step.num} · ${step.label}: ${stateText}`}
-              className={`h-1.5 w-1.5 rounded-full transition-colors ${
-                isCurrent ? "ring-2 ring-info/30" : ""
-              }`}
-              style={{ backgroundColor: bg }}
+              title={`0${step.num} ${step.label}: ${stateText}`}
+              className="h-[2px] w-3.5"
+              style={{
+                backgroundColor: color,
+                height: isCurrent ? "3px" : "2px",
+              }}
             />
           );
         })}
       </div>
       {showCount && (
-        <span className="font-mono text-[10px] font-medium tabular-nums text-muted">
+        <span className="font-mono text-[10px] tabular-nums text-ink-muted">
           {doneTotal}/5
         </span>
       )}

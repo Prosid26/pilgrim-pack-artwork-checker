@@ -21,7 +21,7 @@ import { AuditLogTab } from "@/components/AuditLogTab";
 import { AuditVerifyModal } from "@/components/AuditVerifyModal";
 import { UploadModal } from "@/components/UploadModal";
 
-type InspectorTab = "checks" | "approvals" | "extracted" | "audit";
+type InspectorTab = "preflight" | "signoffs" | "specs" | "audit";
 
 export default function ArtworkProofingPage() {
   const params = useParams<{ id: string }>();
@@ -39,7 +39,7 @@ export default function ArtworkProofingPage() {
   const [selectedVersionNum, setSelectedVersionNum] = useState<number | null>(
     null
   );
-  const [activeTab, setActiveTab] = useState<InspectorTab>("checks");
+  const [activeTab, setActiveTab] = useState<InspectorTab>("preflight");
   const [selectedFindingIdx, setSelectedFindingIdx] = useState<number | null>(
     null
   );
@@ -102,24 +102,26 @@ export default function ArtworkProofingPage() {
         onOpenUploadModal={() => setUploadModalOpen(true)}
       />
 
-      {/* Sticky Workspace Header (Only allowed Back arrow icon) */}
-      <div className="sticky top-[57px] z-20 border-b border-hairline bg-surface/95 backdrop-blur-md">
+      {/* Sticky Editorial Preflight Header */}
+      <div className="sticky top-[57px] z-20 border-b border-rule bg-surface/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2.5 px-4 py-2.5 sm:px-6 lg:px-8">
-          <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-2.5">
+          <div className="flex min-w-0 flex-wrap items-center gap-2.5">
             <Link
               href="/"
-              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-hairline bg-surface px-2.5 text-[12px] font-medium text-secondary hover:bg-subtle hover:text-primary"
+              className="inline-flex min-h-[32px] items-center gap-1.5 text-[12px] font-medium text-ink-secondary hover:text-ink"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Queue</span>
+              <span>Back</span>
             </Link>
+
+            <span className="h-4 w-px bg-rule" />
 
             {artwork && (
               <>
-                <span className="rounded bg-subtle px-2 py-0.5 font-mono text-[11px] font-semibold text-primary">
+                <span className="font-mono text-[12px] font-medium text-ink">
                   {artwork.code}
                 </span>
-                <h1 className="min-w-0 truncate text-[14px] font-semibold tracking-[-0.02em] text-primary sm:text-[15px]">
+                <h1 className="min-w-0 truncate font-serif text-[20px] font-medium leading-none text-ink sm:text-[22px]">
                   {artwork.product_name}
                 </h1>
               </>
@@ -134,10 +136,10 @@ export default function ArtworkProofingPage() {
                       key={v.id}
                       type="button"
                       onClick={() => setSelectedVersionNum(v.version_number)}
-                      className={`min-h-[30px] shrink-0 rounded-full border px-2.5 font-mono text-[11px] font-semibold transition-colors ${
+                      className={`min-h-[28px] shrink-0 rounded-[2px] border px-2 font-mono text-[11px] transition-colors ${
                         selected
-                          ? "border-accent bg-accent-soft text-accent"
-                          : "border-hairline bg-surface text-muted hover:text-primary"
+                          ? "border-ink bg-ink text-surface"
+                          : "border-rule bg-surface text-ink-muted hover:text-ink"
                       }`}
                     >
                       v{v.version_number}
@@ -152,32 +154,32 @@ export default function ArtworkProofingPage() {
                 status={activeVersion.workflow_status}
                 labelOverride={
                   activeVersion.workflow_status === "READY_TO_PRINT"
-                    ? "FINAL / READY TO PRINT"
+                    ? "FINAL / CLEARED FOR PRESS"
                     : undefined
                 }
               />
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {previousVersion && (
               <button
                 type="button"
                 onClick={() => setCompareOpen((o) => !o)}
-                className={`min-h-[34px] rounded-full border px-3 text-[12px] font-medium transition-colors ${
+                className={`min-h-[32px] rounded-[2px] border px-3 text-[12px] font-medium transition-colors ${
                   compareOpen
-                    ? "border-accent bg-accent text-accent-fg"
-                    : "border-hairline bg-surface text-primary hover:bg-subtle"
+                    ? "border-ink bg-ink text-surface"
+                    : "border-rule bg-surface text-ink hover:border-ink-muted"
                 }`}
               >
-                Compare vs v{previousVersion.version_number}
+                Compare Revisions
               </button>
             )}
 
             {artwork && activeVersion && (
               <a
                 href={`${API_BASE_URL}/api/artworks/${artwork.id}/export-csv?version_id=${activeVersion.id}`}
-                className="inline-flex min-h-[34px] items-center rounded-full border border-hairline bg-surface px-3 text-[12px] font-medium text-primary hover:bg-subtle"
+                className="inline-flex min-h-[32px] items-center rounded-[2px] border border-rule bg-surface px-3 text-[12px] font-medium text-ink hover:border-ink-muted"
               >
                 Export CSV
               </a>
@@ -187,7 +189,7 @@ export default function ArtworkProofingPage() {
               <button
                 type="button"
                 onClick={() => setUploadModalOpen(true)}
-                className="min-h-[34px] rounded-full bg-accent px-3.5 text-[12px] font-semibold text-accent-fg hover:bg-accent-hover"
+                className="min-h-[32px] rounded-[2px] bg-action px-3.5 text-[12px] font-medium text-action-fg hover:bg-action-hover"
               >
                 Upload v{versions.length + 1}
               </button>
@@ -196,26 +198,30 @@ export default function ArtworkProofingPage() {
         </div>
       </div>
 
-      <main className="mx-auto max-w-[1440px] px-4 py-4 sm:px-6 lg:px-8">
+      {/* Ruled Split-Pane Proofing Board + Preflight Inspector */}
+      <main className="mx-auto max-w-[1440px]">
         {error ? (
-          <div
-            className="rounded-2xl border p-6 text-sm"
-            style={{
-              backgroundColor: "var(--danger-soft)",
-              borderColor: "var(--danger)",
-              color: "var(--danger)",
-            }}
-          >
-            Failed to load artwork: {error.message}
+          <div className="p-6">
+            <div
+              className="border-l-2 p-4 text-sm"
+              style={{
+                borderColor: "var(--vermilion)",
+                backgroundColor: "var(--vermilion-soft)",
+                color: "var(--vermilion)",
+              }}
+            >
+              Failed to load proof: {error.message}
+            </div>
           </div>
         ) : isLoading || !artwork || !activeVersion ? (
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-            <div className="skeleton-shimmer h-[460px] rounded-2xl lg:col-span-7" />
-            <div className="skeleton-shimmer h-[460px] rounded-2xl lg:col-span-5" />
+          <div className="grid grid-cols-1 lg:grid-cols-12">
+            <div className="skeleton-shimmer h-[520px] lg:col-span-7" />
+            <div className="skeleton-shimmer h-[520px] border-l border-rule lg:col-span-5" />
           </div>
         ) : (
-          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
-            <div className="min-w-0 lg:col-span-7">
+          <div className="grid grid-cols-1 lg:grid-cols-12">
+            {/* Left Proofing Board */}
+            <div className="min-w-0 border-b border-rule lg:col-span-7 lg:border-b-0 lg:border-r">
               <ArtworkViewer
                 version={activeVersion}
                 previousVersion={previousVersion}
@@ -223,15 +229,17 @@ export default function ArtworkProofingPage() {
                 selectedFindingIdx={selectedFindingIdx}
                 onSelectFinding={(idx) => {
                   setSelectedFindingIdx(idx);
-                  if (idx !== null) setActiveTab("checks");
+                  if (idx !== null) setActiveTab("preflight");
                 }}
               />
             </div>
 
-            <div className="min-w-0 space-y-3 lg:col-span-5 lg:max-h-[calc(100vh-148px)] lg:overflow-y-auto lg:pr-1">
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-hairline bg-surface px-3.5 py-2.5 text-[12px]">
-                <div className="flex min-w-0 items-center gap-2">
-                  <span className="font-mono font-semibold text-primary">
+            {/* Right Ruled Preflight Inspector */}
+            <div className="min-w-0 bg-surface lg:col-span-5 lg:max-h-[calc(100vh-110px)] lg:overflow-y-auto">
+              {/* Revision meta strip */}
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule px-4 py-2 text-[11px] text-ink-muted">
+                <div className="flex items-center gap-2">
+                  <span className="font-mono font-medium text-ink">
                     v{activeVersion.version_number}
                   </span>
                   <AutoCheckBadge
@@ -239,60 +247,53 @@ export default function ArtworkProofingPage() {
                     issueCount={activeVersion.check_findings.length}
                   />
                 </div>
-                <span className="truncate text-[11px] text-muted">
-                  by{" "}
-                  <strong className="font-medium text-secondary">
-                    {activeVersion.uploader_name}
-                  </strong>
+                <span className="truncate font-mono text-[10px]">
+                  {activeVersion.uploader_name}
                 </span>
               </div>
 
-              {/* Icon-Free Inspector Tabs */}
-              <div className="sticky top-[112px] z-10 grid grid-cols-4 gap-1 rounded-xl border border-hairline bg-surface p-1 shadow-card lg:top-0">
+              {/* Clean Underline Tab Bar */}
+              <div className="sticky top-[106px] z-10 flex items-center gap-5 overflow-x-auto border-b border-rule bg-surface px-4 lg:top-0">
                 {(
                   [
                     {
-                      id: "checks",
-                      label: "Checks",
+                      id: "preflight",
+                      label: "Preflight",
                       count: activeVersion.check_findings.length,
                     },
-                    { id: "approvals", label: "Approvals", count: null },
-                    { id: "extracted", label: "Data", count: null },
+                    { id: "signoffs", label: "Sign-Offs", count: null },
+                    { id: "specs", label: "Specs", count: null },
                     {
                       id: "audit",
-                      label: "Audit",
+                      label: "Audit Log",
                       count: artwork.audit_logs.length,
                     },
                   ] as const
-                ).map((tab) => {
-                  const active = activeTab === tab.id;
+                ).map((t) => {
+                  const active = activeTab === t.id;
                   return (
                     <button
-                      key={tab.id}
+                      key={t.id}
                       type="button"
-                      onClick={() => setActiveTab(tab.id)}
-                      className={`inline-flex min-h-[36px] min-w-0 items-center justify-center gap-1 rounded-lg px-1.5 text-[11px] font-medium transition-colors ${
+                      onClick={() => setActiveTab(t.id)}
+                      className={`shrink-0 whitespace-nowrap border-b-2 py-2.5 text-[12px] font-medium transition-colors ${
                         active
-                          ? "bg-accent text-accent-fg shadow-card"
-                          : "text-muted hover:bg-subtle hover:text-primary"
+                          ? "border-ink text-ink"
+                          : "border-transparent text-ink-muted hover:text-ink"
                       }`}
                     >
-                      <span className="truncate">{tab.label}</span>
-                      {tab.count != null && (
-                        <span
-                          className={`hidden font-mono text-[9px] font-semibold tabular-nums sm:inline ${
-                            active ? "opacity-80" : "text-caption"
-                          }`}
-                        >
-                          {tab.count}
-                        </span>
+                      {t.label}
+                      {t.count != null && (
+                        <sup className="ml-1 font-mono text-[9px] tabular-nums text-ink-faint">
+                          {t.count}
+                        </sup>
                       )}
                     </button>
                   );
                 })}
               </div>
 
-              {activeTab === "checks" && (
+              {activeTab === "preflight" && (
                 <CheckReportTab
                   artworkId={artwork.id}
                   version={activeVersion}
@@ -301,11 +302,11 @@ export default function ArtworkProofingPage() {
                 />
               )}
 
-              {activeTab === "approvals" && (
+              {activeTab === "signoffs" && (
                 <WorkflowTab version={activeVersion} onMutated={refreshAll} />
               )}
 
-              {activeTab === "extracted" && (
+              {activeTab === "specs" && (
                 <ExtractedDataTab
                   version={activeVersion}
                   master={matchedMaster}

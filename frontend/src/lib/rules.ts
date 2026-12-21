@@ -1,6 +1,10 @@
 import type { ArtworkSummary, ArtworkVersion, Finding } from "@/lib/types";
 
-export type RuleFamilyKey = "master" | "declarations" | "spelling_claims" | "legibility";
+export type RuleFamilyKey =
+  | "master"
+  | "declarations"
+  | "spelling_claims"
+  | "legibility";
 
 export interface RuleFamilyMeta {
   key: RuleFamilyKey;
@@ -13,31 +17,31 @@ export interface RuleFamilyMeta {
 export const RULE_FAMILIES: RuleFamilyMeta[] = [
   {
     key: "master",
-    label: "Product Master Match",
-    shortLabel: "Master SKU",
+    label: "Product Master",
+    shortLabel: "Master",
     description: "Name, MRP, net quantity & ingredients vs. SKU catalog",
-    color: "var(--info)",
+    color: "var(--pressblue)",
   },
   {
     key: "declarations",
-    label: "Legal / BIS Declarations",
-    shortLabel: "Declarations",
-    description: "Tax text, batch, mfg/expiry dates, manufacturer, licence & care",
-    color: "var(--danger)",
+    label: "Legal & BIS",
+    shortLabel: "Legal",
+    description: "Tax line, batch, mfg/expiry dates, manufacturer, licence & care",
+    color: "var(--vermilion)",
   },
   {
     key: "spelling_claims",
-    label: "Spelling & Claims",
-    shortLabel: "Spelling/Claims",
+    label: "Copy & Claims",
+    shortLabel: "Copy",
     description: "Typos, medical/absolute & unapproved front-panel claims",
-    color: "var(--warn)",
+    color: "var(--ochre)",
   },
   {
     key: "legibility",
     label: "Font Legibility",
-    shortLabel: "Legibility",
+    shortLabel: "Font",
     description: "OpenCV pixel height ratio (MRP & Net Qty vs. Ingredients)",
-    color: "var(--accent)",
+    color: "var(--botanical)",
   },
 ];
 
@@ -72,7 +76,7 @@ export function artworkMatchesFamily(
   return false;
 }
 
-export function buildExecutiveVerdict(version: ArtworkVersion): {
+export function buildPreflightSummary(version: ArtworkVersion): {
   tone: "pass" | "danger" | "warn";
   headline: string;
   body: string;
@@ -82,33 +86,33 @@ export function buildExecutiveVerdict(version: ArtworkVersion): {
     if (version.workflow_status === "READY_TO_PRINT") {
       return {
         tone: "pass",
-        headline: "Cleared for press — all automated and human checks passed.",
-        body: "Zero compliance violations found across Rules 1.1–3.3 and all 5 sequential sign-offs are recorded in the tamper-evident audit chain.",
+        headline: "Cleared for press — all preflight and sign-off checks complete.",
+        body: "No compliance defects across Rules 1.1–3.3. All five sequential approvals are recorded in the immutable audit log.",
       };
     }
     return {
       tone: "pass",
-      headline: "Automated checks clean — awaiting human approval to print.",
-      body: "No missing declarations, spelling errors, prohibited claims, or legibility defects were detected. Human reviewers must still complete the 5-step sign-off chain.",
+      headline: "Preflight clean — awaiting sequential human sign-off.",
+      body: "No missing declarations, spelling errors, prohibited claims, or legibility defects were found. Human approvals are required before release to print.",
     };
   }
 
   const critical = findings.filter((f) => f.severity === "CRITICAL").length;
-  const warnings = findings.length - critical;
-  const families = Array.from(
+  const advisory = findings.length - critical;
+  const groups = Array.from(
     new Set(findings.map((f) => classifyErrorFamily(f.error_type)))
   ).map((k) => RULE_FAMILIES.find((rf) => rf.key === k)?.label || k);
 
-  const summaryParts = [];
-  if (critical > 0) summaryParts.push(`${critical} critical`);
-  if (warnings > 0) summaryParts.push(`${warnings} warning`);
+  const parts: string[] = [];
+  if (critical > 0) parts.push(`${critical} blocking`);
+  if (advisory > 0) parts.push(`${advisory} advisory`);
 
   return {
     tone: critical > 0 ? "danger" : "warn",
-    headline: `Not ready for print — ${summaryParts.join(" & ")} ${
-      findings.length === 1 ? "issue" : "issues"
-    } detected.`,
-    body: `Blocking categories: ${families.join(", ")}. Fix the highlighted regions on the canvas and upload a revised version to restart sign-offs at Step 1.`,
+    headline: `Held from press — ${parts.join(", ")} preflight ${
+      findings.length === 1 ? "finding" : "findings"
+    }.`,
+    body: `Affected sections: ${groups.join(", ")}. Revise the artwork and upload a new version to restart the sign-off ledger from Gate 01.`,
   };
 }
 

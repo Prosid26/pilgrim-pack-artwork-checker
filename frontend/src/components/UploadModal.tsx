@@ -7,10 +7,10 @@ import { useActiveUser } from "@/components/UserContext";
 import type { ArtworkSummary, ProductMaster } from "@/lib/types";
 
 const SCAN_STAGES = [
-  "Uploading flat artwork PNG",
-  "Gemini Vision extracting front & back text",
-  "OpenCV measuring MRP & Net Qty legibility",
-  "Evaluating Rules 1.1–3.3 & hashing audit block",
+  "Uploading proof sheet",
+  "Reading front and back panels",
+  "Measuring MRP and net quantity type height",
+  "Checking compliance rules and writing ledger entry",
 ] as const;
 
 export function UploadModal({
@@ -99,7 +99,7 @@ export function UploadModal({
       return;
     }
     if (mode === "version" && !targetArtworkId) {
-      setError("Please select an existing artwork to attach a new version.");
+      setError("Please select an existing artwork to attach a revision.");
       return;
     }
     const fd = new FormData();
@@ -137,26 +137,26 @@ export function UploadModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
       role="dialog"
       aria-modal="true"
-      aria-label="Upload pack artwork"
+      aria-label="Upload proof"
     >
-      <div className="flex max-h-[90dvh] w-[calc(100vw-2rem)] max-w-lg flex-col overflow-hidden rounded-2xl border border-hairline bg-surface shadow-float">
-        <div className="flex items-start justify-between gap-3 border-b border-hairline px-5 py-4">
+      <div className="flex max-h-[90dvh] w-[calc(100vw-2rem)] max-w-lg flex-col overflow-hidden rounded-[2px] border border-rule bg-surface">
+        <div className="flex items-start justify-between gap-3 border-b border-rule px-5 py-4">
           <div className="min-w-0">
-            <div className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted">
-              Live Inspection Pipeline
+            <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted">
+              Preflight Submission
             </div>
-            <h2 className="mt-0.5 text-base font-semibold tracking-[-0.02em] text-primary">
-              Upload Pack Artwork
+            <h2 className="mt-0.5 font-serif text-[22px] font-medium leading-tight text-ink">
+              Upload Proof Sheet
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg text-muted hover:bg-subtle hover:text-primary"
+            className="flex min-h-[34px] min-w-[34px] items-center justify-center rounded-[2px] border border-rule text-ink-muted hover:border-ink-muted hover:text-ink"
           >
             <X className="h-4 w-4" />
           </button>
@@ -168,55 +168,54 @@ export function UploadModal({
         >
           {!canUpload && (
             <div
-              className="rounded-xl border p-3 text-[12px] leading-relaxed text-primary"
+              className="border-l-2 px-3 py-2.5 text-[12px] leading-relaxed text-ink-secondary"
               style={{
-                backgroundColor: "var(--warn-soft)",
-                borderColor: "var(--warn)",
+                borderColor: "var(--ochre)",
+                backgroundColor: "var(--ochre-soft)",
               }}
             >
-              Active user <strong>{activeUser?.name}</strong> (
-              <code className="font-mono text-[11px]">{activeUser?.role}</code>)
-              cannot upload artwork. Server guard enforces{" "}
-              <code className="font-mono text-[11px]">DESIGNER</code> or{" "}
-              <code className="font-mono text-[11px]">DESIGN_LEAD</code> (HTTP
-              403 remains testable).
+              Seated as <strong className="text-ink">{activeUser?.name}</strong> (
+              <span className="font-mono text-[11px]">{activeUser?.role}</span>).
+              Server guard restricts uploads to{" "}
+              <span className="font-mono text-[11px]">DESIGNER</span> or{" "}
+              <span className="font-mono text-[11px]">DESIGN_LEAD</span> (HTTP 403).
             </div>
           )}
 
-          <div className="grid grid-cols-2 rounded-xl border border-hairline bg-subtle p-1 text-[12px] font-medium">
+          <div className="grid grid-cols-2 border border-rule bg-mat p-0.5 text-[12px] font-medium">
             <button
               type="button"
               onClick={() => setMode("new")}
-              className={`min-h-[38px] rounded-lg px-2 transition-colors ${
+              className={`min-h-[36px] rounded-[1px] px-2 transition-colors ${
                 mode === "new"
-                  ? "bg-surface text-primary shadow-card"
-                  : "text-muted hover:text-primary"
+                  ? "bg-surface text-ink"
+                  : "text-ink-muted hover:text-ink"
               }`}
             >
-              New Product (v1)
+              New Artwork (v1)
             </button>
             <button
               type="button"
               onClick={() => setMode("version")}
-              className={`min-h-[38px] rounded-lg px-2 transition-colors ${
+              className={`min-h-[36px] rounded-[1px] px-2 transition-colors ${
                 mode === "version"
-                  ? "bg-surface text-primary shadow-card"
-                  : "text-muted hover:text-primary"
+                  ? "bg-surface text-ink"
+                  : "text-ink-muted hover:text-ink"
               }`}
             >
-              New Version (v2+)
+              New Revision (v2+)
             </button>
           </div>
 
           {mode === "version" && (
             <div>
-              <label className="mb-1.5 block text-[12px] font-medium text-secondary">
-                Existing Artwork Group
+              <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.1em] text-ink-muted">
+                Existing Artwork
               </label>
               <select
                 value={targetArtworkId}
                 onChange={(e) => setTargetArtworkId(e.target.value)}
-                className="min-h-[42px] w-full rounded-lg border border-hairline bg-surface px-3 text-[13px] text-primary focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent/40"
+                className="min-h-[40px] w-full rounded-[2px] border border-rule bg-canvas px-3 text-[13px] text-ink focus:border-ink focus:bg-surface focus:outline-none"
               >
                 <option value="">Select artwork…</option>
                 {artworks.map((a) => (
@@ -229,15 +228,15 @@ export function UploadModal({
           )}
 
           <div>
-            <label className="mb-1.5 block text-[12px] font-medium text-secondary">
-              SKU Reference (optional — auto-detected)
+            <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.1em] text-ink-muted">
+              SKU Catalog Reference (Optional)
             </label>
             <select
               value={productCode}
               onChange={(e) => setProductCode(e.target.value)}
-              className="min-h-[42px] w-full rounded-lg border border-hairline bg-surface px-3 text-[13px] text-primary focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent/40"
+              className="min-h-[40px] w-full rounded-[2px] border border-rule bg-canvas px-3 text-[13px] text-ink focus:border-ink focus:bg-surface focus:outline-none"
             >
-              <option value="">Auto-detect from artwork text</option>
+              <option value="">Auto-detect from artwork copy</option>
               {products.map((p) => (
                 <option key={p.product_code} value={p.product_code}>
                   {p.product_code} — {p.product_name} ({p.net_quantity}, Rs {p.mrp_inr})
@@ -247,8 +246,8 @@ export function UploadModal({
           </div>
 
           <div>
-            <label className="mb-1.5 block text-[12px] font-medium text-secondary">
-              Flat Artwork Image (Front &amp; Back Panels)
+            <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.1em] text-ink-muted">
+              Flat Proof Artwork (PNG, JPG, WEBP)
             </label>
             <div
               onClick={() => fileInputRef.current?.click()}
@@ -262,10 +261,10 @@ export function UploadModal({
                 setDragging(false);
                 pickFile(e.dataTransfer.files?.[0]);
               }}
-              className={`cursor-pointer overflow-hidden rounded-xl border-2 border-dashed transition-colors ${
+              className={`cursor-pointer overflow-hidden rounded-[2px] border border-dashed transition-colors ${
                 dragging
-                  ? "border-accent bg-accent-soft"
-                  : "border-hairline bg-subtle/50 hover:border-accent/60 hover:bg-subtle"
+                  ? "border-ink bg-mat"
+                  : "border-rule bg-canvas hover:border-ink-muted"
               }`}
             >
               <input
@@ -277,29 +276,29 @@ export function UploadModal({
               />
               {previewUrl && file ? (
                 <div className="p-3">
-                  <div className="studio-dot-grid overflow-hidden rounded-lg border border-hairline">
+                  <div className="border border-rule bg-mat p-2">
                     <img
                       src={previewUrl}
                       alt={file.name}
-                      className="mx-auto max-h-44 w-full object-contain p-2"
+                      className="mx-auto max-h-40 w-full object-contain"
                     />
                   </div>
                   <div className="mt-2 flex items-center justify-between gap-2 text-[12px]">
-                    <span className="truncate font-mono font-medium text-primary">
+                    <span className="truncate font-mono text-ink">
                       {file.name}
                     </span>
-                    <span className="shrink-0 font-medium text-accent">
+                    <span className="shrink-0 underline underline-offset-2 text-ink-muted">
                       Replace
                     </span>
                   </div>
                 </div>
               ) : (
                 <div className="px-4 py-8 text-center">
-                  <p className="text-[13px] font-medium text-primary">
-                    Drop PNG, JPG, or WEBP here — or click to browse
+                  <p className="text-[13px] font-medium text-ink">
+                    Drop flat proof image here, or click to select
                   </p>
-                  <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.08em] text-muted">
-                    Gemini Vision · OpenCV · Rules 1.1–3.3
+                  <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-muted">
+                    Front + Back Panels · Runs Preflight Automatically
                   </p>
                 </div>
               )}
@@ -307,42 +306,38 @@ export function UploadModal({
           </div>
 
           <div>
-            <label className="mb-1.5 block text-[12px] font-medium text-secondary">
-              Upload Note (optional)
+            <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.1em] text-ink-muted">
+              Revision Note (Optional)
             </label>
             <input
               type="text"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="e.g., Fixed MRP per Brand Manager feedback"
-              className="min-h-[42px] w-full rounded-lg border border-hairline bg-surface px-3 text-[13px] text-primary placeholder:text-caption focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent/40"
+              placeholder="e.g., Updated MRP to Rs 449.00 per catalog"
+              className="min-h-[40px] w-full rounded-[2px] border border-rule bg-canvas px-3 text-[13px] text-ink placeholder:text-ink-faint focus:border-ink focus:bg-surface focus:outline-none"
             />
           </div>
 
           {submitting && (
-            <div className="space-y-2 rounded-xl border border-hairline bg-subtle/70 p-3.5">
+            <div className="space-y-2 border border-rule bg-mat/40 p-3">
               {SCAN_STAGES.map((label, idx) => {
                 const done = idx < scanStage;
                 const active = idx === scanStage;
                 return (
                   <div key={label} className="flex items-center gap-2.5 text-[12px]">
                     <span
-                      className={`h-2 w-2 shrink-0 rounded-full ${
-                        active ? "animate-pulse" : ""
-                      }`}
+                      className="h-[6px] w-[6px] shrink-0"
                       style={{
                         backgroundColor: done
-                          ? "var(--pass)"
+                          ? "var(--botanical)"
                           : active
-                          ? "var(--accent)"
-                          : "var(--border-hairline)",
+                          ? "var(--ink-primary)"
+                          : "var(--border-rule)",
                       }}
                     />
                     <span
                       className={
-                        done || active
-                          ? "font-medium text-primary"
-                          : "text-caption"
+                        done || active ? "text-ink" : "text-ink-faint"
                       }
                     >
                       {label}
@@ -355,32 +350,32 @@ export function UploadModal({
 
           {error && (
             <div
-              className="rounded-xl border p-3 text-[12px] break-words"
+              className="border-l-2 px-3 py-2 text-[12px] break-words"
               style={{
-                backgroundColor: "var(--danger-soft)",
-                borderColor: "var(--danger)",
-                color: "var(--danger)",
+                borderColor: "var(--vermilion)",
+                backgroundColor: "var(--vermilion-soft)",
+                color: "var(--vermilion)",
               }}
             >
               {error}
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-2 border-t border-hairline pt-3">
+          <div className="flex items-center justify-end gap-2 border-t border-rule pt-3">
             <button
               type="button"
               onClick={onClose}
               disabled={submitting}
-              className="min-h-[40px] rounded-full border border-hairline bg-surface px-4 text-[12px] font-medium text-primary hover:bg-subtle disabled:opacity-50"
+              className="min-h-[38px] rounded-[2px] border border-rule bg-surface px-4 text-[12px] font-medium text-ink hover:border-ink-muted disabled:opacity-50"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="min-h-[40px] rounded-full bg-accent px-5 text-[12px] font-semibold text-accent-fg hover:bg-accent-hover disabled:opacity-60"
+              className="min-h-[38px] rounded-[2px] bg-action px-5 text-[12px] font-medium text-action-fg hover:bg-action-hover disabled:opacity-60"
             >
-              {submitting ? "Scanning…" : "Upload & Run Check"}
+              {submitting ? "Running Preflight…" : "Submit Proof"}
             </button>
           </div>
         </form>

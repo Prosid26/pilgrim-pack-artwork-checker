@@ -52,26 +52,26 @@ export function AuditVerifyModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
       role="dialog"
       aria-modal="true"
-      aria-label="Tamper-evident audit chain verifier"
+      aria-label="Verify audit log"
     >
-      <div className="flex max-h-[90dvh] w-[calc(100vw-2rem)] max-w-xl flex-col overflow-hidden rounded-2xl border border-hairline bg-surface shadow-float">
-        <div className="flex items-start justify-between gap-3 border-b border-hairline px-5 py-4">
+      <div className="flex max-h-[90dvh] w-[calc(100vw-2rem)] max-w-xl flex-col overflow-hidden rounded-[2px] border border-rule bg-surface">
+        <div className="flex items-start justify-between gap-3 border-b border-rule px-5 py-4">
           <div className="min-w-0">
-            <div className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted">
-              Cryptographic Ledger
+            <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted">
+              Immutable Ledger
             </div>
-            <h2 className="mt-0.5 truncate text-base font-semibold tracking-[-0.02em] text-primary">
-              Audit Chain Verifier
+            <h2 className="mt-0.5 font-serif text-[22px] font-medium leading-tight text-ink">
+              Verify Audit Log
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg text-muted hover:bg-subtle hover:text-primary"
+            className="flex min-h-[34px] min-w-[34px] items-center justify-center rounded-[2px] border border-rule text-ink-muted hover:border-ink-muted hover:text-ink"
           >
             <X className="h-4 w-4" />
           </button>
@@ -79,97 +79,87 @@ export function AuditVerifyModal({
 
         <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
           <div
-            className="rounded-xl border p-4"
+            className="border-l-2 px-3.5 py-3"
             style={{
               backgroundColor: current?.valid
-                ? "var(--pass-soft)"
-                : "var(--danger-soft)",
-              borderColor: current?.valid ? "var(--pass)" : "var(--danger)",
+                ? "var(--botanical-soft)"
+                : "var(--vermilion-soft)",
+              borderColor: current?.valid
+                ? "var(--botanical)"
+                : "var(--vermilion)",
             }}
           >
-            <div className="flex items-center gap-2">
-              <span
-                className="h-2 w-2 rounded-full"
-                style={{
-                  backgroundColor: current?.valid
-                    ? "var(--pass)"
-                    : "var(--danger)",
-                }}
-              />
-              <p
-                className="text-[13px] font-semibold"
-                style={{
-                  color: current?.valid ? "var(--pass)" : "var(--danger)",
-                }}
-              >
-                {current?.valid
-                  ? "Cryptographic Integrity Verified"
-                  : `Integrity Violation at block #${current?.broken_at_seq}`}
-              </p>
-            </div>
-            <p className="mt-1.5 text-[12px] text-secondary">
+            <p
+              className="text-[13px] font-semibold"
+              style={{
+                color: current?.valid ? "var(--botanical)" : "var(--vermilion)",
+              }}
+            >
+              {current?.valid
+                ? "SHA-256 Chain Intact from Genesis Block"
+                : `Integrity Violation at entry #${current?.broken_at_seq}`}
+            </p>
+            <p className="mt-1 text-[12px] text-ink-secondary">
               {current?.message}
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-xl border border-hairline bg-subtle/60 p-3">
-              <div className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted">
-                Verified Blocks
+          <div className="grid grid-cols-2 divide-x divide-rule border border-rule">
+            <div className="p-3.5">
+              <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-muted">
+                Verified Entries
               </div>
-              <div className="mt-1 font-mono text-2xl font-semibold tabular-nums text-primary">
+              <div className="mt-1 font-serif text-[30px] font-medium leading-none tabular-nums text-ink">
                 {current?.total_entries ?? 0}
               </div>
             </div>
-            <div className="rounded-xl border border-hairline bg-subtle/60 p-3">
-              <div className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted">
-                Broken Block
+            <div className="p-3.5">
+              <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-muted">
+                Broken Entry
               </div>
-              <div className="mt-1 font-mono text-2xl font-semibold tabular-nums text-primary">
+              <div className="mt-1 font-serif text-[30px] font-medium leading-none tabular-nums text-ink">
                 {current?.broken_at_seq ?? "None"}
               </div>
             </div>
           </div>
 
-          <div className="rounded-xl border border-hairline bg-subtle/60 p-3">
-            <div className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted">
-              Latest Head SHA-256 Hash
+          <div className="border border-rule bg-mat/40 p-3">
+            <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-muted">
+              Head SHA-256 Digest
             </div>
-            <code className="mt-1.5 block break-all font-mono text-[11px] leading-relaxed text-primary">
+            <code className="mt-1 block break-all font-mono text-[11px] leading-relaxed text-ink">
               {current?.latest_hash ?? "—"}
             </code>
           </div>
 
           {recentLogs.length > 0 && (
             <div>
-              <div className="mb-2 text-[10px] font-medium uppercase tracking-[0.12em] text-muted">
-                Recent Tamper-Evident Entries
+              <div className="mb-2 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted">
+                Recent Ledger Entries
               </div>
-              <div className="divide-y divide-hairline overflow-hidden rounded-xl border border-hairline bg-surface">
+              <div className="divide-y divide-rule border border-rule bg-surface">
                 {recentLogs.map((log) => (
-                  <div key={log.id} className="p-2.5 text-[12px]">
-                    <div className="flex flex-wrap items-center justify-between gap-1.5">
-                      <div className="flex min-w-0 items-center gap-1.5">
-                        <span className="font-mono text-[10px] font-semibold tabular-nums text-caption">
+                  <div key={log.id} className="px-3 py-2.5 text-[12px]">
+                    <div className="flex flex-wrap items-baseline justify-between gap-1.5">
+                      <div className="flex min-w-0 items-baseline gap-2">
+                        <span className="font-mono text-[10px] tabular-nums text-ink-faint">
                           #{log.seq}
                         </span>
-                        <span className="rounded bg-subtle px-1.5 py-0.5 font-mono text-[9px] font-medium uppercase text-primary">
+                        <span className="font-mono text-[10px] font-medium uppercase text-ink">
                           {log.action.replace(/_/g, " ")}
                         </span>
-                        <span className="truncate text-[11px] text-secondary">
+                        <span className="truncate text-[11px] text-ink-secondary">
                           {log.actor_name}
                         </span>
                       </div>
-                      <span className="font-mono text-[10px] tabular-nums text-caption">
+                      <span className="font-mono text-[10px] tabular-nums text-ink-faint">
                         {formatTimestamp(log.timestamp_iso)}
                       </span>
                     </div>
-                    <div className="mt-1 flex flex-wrap items-center gap-1 font-mono text-[10px] text-muted">
+                    <div className="mt-1 flex flex-wrap items-center gap-1.5 font-mono text-[10px] text-ink-muted">
                       <span>{truncateHash(log.prev_hash)}</span>
-                      <span className="text-caption">→</span>
-                      <span className="font-medium text-primary">
-                        {truncateHash(log.entry_hash)}
-                      </span>
+                      <span>→</span>
+                      <span className="text-ink">{truncateHash(log.entry_hash)}</span>
                     </div>
                   </div>
                 ))}
@@ -178,11 +168,11 @@ export function AuditVerifyModal({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-hairline px-5 py-3">
+        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-rule px-5 py-3">
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[40px] rounded-full border border-hairline bg-surface px-4 text-[12px] font-medium text-primary hover:bg-subtle"
+            className="min-h-[38px] rounded-[2px] border border-rule bg-surface px-4 text-[12px] font-medium text-ink hover:border-ink-muted"
           >
             Close
           </button>
@@ -190,9 +180,9 @@ export function AuditVerifyModal({
             type="button"
             onClick={handleReverify}
             disabled={loading}
-            className="min-h-[40px] rounded-full bg-accent px-4 text-[12px] font-semibold text-accent-fg hover:bg-accent-hover disabled:opacity-60"
+            className="min-h-[38px] rounded-[2px] bg-action px-4 text-[12px] font-medium text-action-fg hover:bg-action-hover disabled:opacity-60"
           >
-            {loading ? "Verifying…" : "Verify SHA-256 Chain"}
+            {loading ? "Verifying…" : "Re-Verify Chain"}
           </button>
         </div>
       </div>

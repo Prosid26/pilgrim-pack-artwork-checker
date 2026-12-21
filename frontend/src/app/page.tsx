@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { API_BASE_URL, apiRequest } from "@/lib/api";
-import { formatTimestamp } from "@/lib/format";
+import { API_BASE_URL, apiRequest, resolveAssetUrl } from "@/lib/api";
+import { formatDuration, formatTimestamp } from "@/lib/format";
 import { artworkMatchesFamily, type RuleFamilyKey } from "@/lib/rules";
 import {
   preloadArtwork,
@@ -13,21 +13,18 @@ import {
 import type { AuditVerifyResult } from "@/lib/types";
 import { useActiveUser } from "@/components/UserContext";
 import { Navbar } from "@/components/Navbar";
-import { HeroPackStage3D } from "@/components/HeroPackStage3D";
-import { ComplianceRadialGauge } from "@/components/ComplianceRadialGauge";
-import { ReleasePipelineFlow } from "@/components/ReleasePipelineFlow";
-import { SkuLightTableMatrix } from "@/components/SkuLightTableMatrix";
-import { LightTableCard } from "@/components/LightTableCard";
+import { PressProofDesk } from "@/components/PressProofDesk";
+import { PortfolioContactStrip } from "@/components/PortfolioContactStrip";
 import {
   AutoCheckBadge,
-  StepDots,
+  SignOffRuler,
   WorkflowBadge,
 } from "@/components/StatusBadge";
 import { AuditVerifyModal } from "@/components/AuditVerifyModal";
 import { UploadModal } from "@/components/UploadModal";
 
-type FilterChip = "all" | "my_action" | "errors" | "in_review" | "ready";
-type ViewMode = "gallery" | "table";
+type FilterTab = "all" | "my_queue" | "held" | "in_signoff" | "cleared";
+type ViewMode = "sheet" | "table";
 type SortField =
   | "code"
   | "product_name"
@@ -42,11 +39,11 @@ export default function DashboardPage() {
   const { activeUser, setUsers } = useActiveUser();
   const { data, error, isLoading, mutate } = usePackGuardBootstrap();
 
-  const [chip, setChip] = useState<FilterChip>("all");
+  const [tab, setTab] = useState<FilterTab>("all");
   const [familyFilter, setFamilyFilter] = useState<RuleFamilyKey | null>(null);
   const [gateFilter, setGateFilter] = useState<string | null>(null);
   const [search, setSearch] = useState("");
-  const [viewMode, setViewMode] = useState<ViewMode>("gallery");
+  const [viewMode, setViewMode] = useState<ViewMode>("sheet");
   const [sortField, setSortField] = useState<SortField>("code");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
   const [auditModalOpen, setAuditModalOpen] = useState(false);
@@ -65,20 +62,20 @@ export default function DashboardPage() {
     auditOverride || data?.audit_summary || data?.audit_status || null;
 
   const hasAnyFilter =
-    chip !== "all" ||
+    tab !== "all" ||
     familyFilter !== null ||
     gateFilter !== null ||
     search.trim().length > 0;
 
   const clearFilters = () => {
-    setChip("all");
+    setTab("all");
     setFamilyFilter(null);
     setGateFilter(null);
     setSearch("");
   };
 
   const metrics = useMemo(() => {
-    const isMyAction = (a: (typeof artworks)[number]) => {
+    const isMyQueue = (a: (typeof artworks)[number]) => {
       if (!activeUser) return false;
       if (activeUser.role === "DESIGNER") {
         return (
@@ -94,26 +91,35 @@ export default function DashboardPage() {
     };
 
     return {
-      isMyAction,
-      myActionCount: artworks.filter(isMyAction).length,
-      errorCount: artworks.filter((a) => a.auto_check_status === "AUTO_FAIL")
-        .length,
-      inReviewCount: artworks.filter((a) =>
+      isMyQueue,
+      myQueueCount: artworks.filter(isMyQueue).length,
+      heldCount: artworks.filter(
+        (a) =>
+          a.auto_check_status === "AUTO_FAIL" ||
+          a.workflow_status === "CHANGES_REQUESTED"
+      ).length,
+      inSignOffCount: artworks.filter((a) =>
         a.workflow_status.startsWith("PENDING_")
       ).length,
-      readyCount: artworks.filter((a) => a.workflow_status === "READY_TO_PRINT")
-        .length,
+      clearedCount: artworks.filter(
+        (a) => a.workflow_status === "READY_TO_PRINT"
+      ).length,
     };
   }, [artworks, activeUser]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     const list = artworks.filter((a) => {
-      if (chip === "my_action" && !metrics.isMyAction(a)) return false;
-      if (chip === "errors" && a.auto_check_status !== "AUTO_FAIL") return false;
-      if (chip === "in_review" && !a.workflow_status.startsWith("PENDING_"))
+      if (tab === "my_queue" && !metrics.isMyQueue(a)) return false;
+      if (
+        tab === "held" &&
+        a.auto_check_status !== "AUTO_FAIL" &&
+        a.workflow_status !== "CHANGES_REQUESTED"
+      )
         return false;
-      if (chip === "ready" && a.workflow_status !== "READY_TO_PRINT")
+      if (tab === "in_signoff" && !a.workflow_status.startsWith("PENDING_"))
+        return false;
+      if (tab === "cleared" && a.workflow_status !== "READY_TO_PRINT")
         return false;
       if (familyFilter && !artworkMatchesFamily(a, familyFilter)) return false;
       if (gateFilter && a.workflow_status !== gateFilter) return false;
@@ -153,16 +159,7 @@ export default function DashboardPage() {
           return a.code.localeCompare(b.code) * mult;
       }
     });
-  }, [
-    artworks,
-    chip,
-    familyFilter,
-    gateFilter,
-    search,
-    sortField,
-    sortDir,
-    metrics,
-  ]);
+  }, [artworks, tab, familyFilter, gateFilter, search, sortField, sortDir, metrics]);
 
   const toggleSort = (field: SortField) => {
     if (sortField === field) {
@@ -176,7 +173,7 @@ export default function DashboardPage() {
   const handleResetDemo = async () => {
     if (
       !window.confirm(
-        "Reset demo artworks and audit chain to initial seeded state?"
+        "Reset demo batch and audit log to initial seeded state?"
       )
     ) {
       return;
@@ -187,10 +184,20 @@ export default function DashboardPage() {
     mutate();
   };
 
-  const scrollToWorkspace = () => {
-    const el = document.getElementById("artwork-workspace");
+  const scrollToIndex = () => {
+    const el = document.getElementById("proof-index");
     if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
   };
+
+  const noticeText = !activeUser
+    ? ""
+    : activeUser.role === "DESIGNER"
+    ? `${metrics.myQueueCount} ${
+        metrics.myQueueCount === 1 ? "proof requires" : "proofs require"
+      } revision`
+    : `${metrics.myQueueCount} ${
+        metrics.myQueueCount === 1 ? "proof awaiting" : "proofs awaiting"
+      } your ${activeUser.name.replace(/\s*\(.*?\)\s*/g, "")} sign-off`;
 
   return (
     <div className="min-h-screen overflow-x-clip bg-canvas">
@@ -203,116 +210,166 @@ export default function DashboardPage() {
         onResetDemo={handleResetDemo}
       />
 
-      <main className="mx-auto max-w-[1440px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-        {/* 1. Editorial Hero with Interactive 3D Cosmetic Carton Stage */}
-        <HeroPackStage3D
-          artworks={artworks}
-          stats={stats}
-          activeUser={activeUser}
-          myActionCount={metrics.myActionCount}
-          myActionActive={chip === "my_action"}
-          familyFilter={familyFilter}
-          activeChip={chip}
-          isLoading={isLoading}
-          onToggleMyAction={() => {
-            setFamilyFilter(null);
-            setGateFilter(null);
-            setChip((prev) => (prev === "my_action" ? "all" : "my_action"));
-          }}
-          onSelectFamily={(fam) => {
-            setGateFilter(null);
-            setChip("all");
-            setFamilyFilter((prev) => (prev === fam ? null : fam));
-            scrollToWorkspace();
-          }}
-          onFilterKpi={(nextChip) => {
-            setFamilyFilter(null);
-            setGateFilter(null);
-            setChip((prev) =>
-              nextChip !== "all" && prev === nextChip ? "all" : nextChip
-            );
-          }}
-        />
+      <main className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
+        {/* Editorial Batch Header */}
+        <section className="pt-7 pb-5">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-baseline sm:justify-between">
+            <h1 className="font-serif text-[30px] font-medium leading-[1.12] tracking-[-0.02em] text-ink sm:text-[36px]">
+              Release Batch — Packaging Proofs
+            </h1>
 
-        {/* 2. Bespoke Infographics: Concentric Radial Gauge + 5-Gate Release Flow */}
-        <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-          <div className="min-w-0 lg:col-span-5">
-            <ComplianceRadialGauge
-              artworks={artworks}
-              familyFilter={familyFilter}
-              onSelectFamily={(fam) => {
-                setGateFilter(null);
-                setChip("all");
-                setFamilyFilter(fam);
-              }}
-            />
-          </div>
-          <div className="min-w-0 lg:col-span-7">
-            <ReleasePipelineFlow
-              artworks={artworks}
-              gateFilter={gateFilter}
-              onSelectGate={(status) => {
-                setFamilyFilter(null);
-                setChip("all");
-                setGateFilter(status);
-              }}
-            />
+            {activeUser && (
+              <p className="text-[13px] text-ink-secondary">
+                {noticeText} —{" "}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFamilyFilter(null);
+                    setGateFilter(null);
+                    setTab((prev) =>
+                      prev === "my_queue" ? "all" : "my_queue"
+                    );
+                    scrollToIndex();
+                  }}
+                  className="font-medium text-ink underline decoration-rule underline-offset-4 transition-colors hover:decoration-ink"
+                >
+                  {tab === "my_queue" ? "Show all" : "Filter queue"}
+                </button>
+              </p>
+            )}
           </div>
         </section>
 
-        {/* 3. Full-Width SKU Light-Table Matrix */}
-        <SkuLightTableMatrix artworks={artworks} />
+        {/* Flat Ruled Metric Strip (Replaces SaaS KPI cards) */}
+        <section className="grid grid-cols-2 border-t border-b border-rule lg:grid-cols-4 lg:divide-x lg:divide-rule">
+          {[
+            {
+              id: "cleared" as FilterTab,
+              label: "Cleared for Press",
+              value: isLoading ? "—" : (stats?.ready_to_print ?? metrics.clearedCount),
+              accent: "var(--botanical)",
+              active: tab === "cleared",
+            },
+            {
+              id: "held" as FilterTab,
+              label: "Held for Revision",
+              value: isLoading ? "—" : metrics.heldCount,
+              accent: "var(--vermilion)",
+              active: tab === "held",
+            },
+            {
+              id: "in_signoff" as FilterTab,
+              label: "In Sign-Off",
+              value: isLoading ? "—" : metrics.inSignOffCount,
+              accent: "var(--pressblue)",
+              active: tab === "in_signoff",
+            },
+            {
+              id: "all" as FilterTab,
+              label: "Avg Turnaround",
+              value: stats ? formatDuration(stats.avg_turnaround_seconds) : "—",
+              accent: "var(--ink-primary)",
+              active: false,
+            },
+          ].map((m, idx) => (
+            <button
+              key={m.label}
+              type="button"
+              onClick={() => {
+                setFamilyFilter(null);
+                setGateFilter(null);
+                setTab((prev) =>
+                  m.id !== "all" && prev === m.id ? "all" : m.id
+                );
+              }}
+              style={
+                m.active
+                  ? { borderTop: `2px solid ${m.accent}`, paddingTop: "18px" }
+                  : undefined
+              }
+              className={`group min-w-0 py-5 text-left transition-colors hover:bg-mat/40 focus:outline-none ${
+                idx % 2 === 1 ? "border-l border-rule pl-5 lg:border-l-0" : ""
+              } ${idx >= 2 ? "border-t border-rule lg:border-t-0" : ""} ${
+                idx > 0 ? "lg:pl-7" : ""
+              } pr-4`}
+            >
+              <div className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-ink-muted group-hover:text-ink">
+                {m.label}
+              </div>
+              <div
+                className="mt-1.5 font-serif text-[34px] font-medium leading-none tracking-[-0.02em] tabular-nums text-ink sm:text-[38px]"
+                style={m.active ? { color: m.accent } : undefined}
+              >
+                {m.value}
+              </div>
+            </button>
+          ))}
+        </section>
 
-        {/* 4. Dual-Mode Artwork Workspace (Zero decorative icons) */}
-        <section id="artwork-workspace" className="scroll-mt-20 space-y-4">
-          <div className="flex flex-col gap-3 border-b border-hairline pb-3.5 sm:flex-row sm:items-center sm:justify-between">
-            {/* Scroll-bounded filter chips */}
-            <div className="flex max-w-full items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+        {/* Interactive Press Proof Desk (Optical Loupe + Preflight Ledger) */}
+        <PressProofDesk
+          artworks={artworks}
+          familyFilter={familyFilter}
+          gateFilter={gateFilter}
+          onSelectFamily={(fam) => {
+            setGateFilter(null);
+            setTab("all");
+            setFamilyFilter(fam);
+            if (fam) scrollToIndex();
+          }}
+          onSelectGate={(status) => {
+            setFamilyFilter(null);
+            setTab("all");
+            setGateFilter(status);
+            if (status) scrollToIndex();
+          }}
+          onSelectReadiness={(nextTab) => {
+            setFamilyFilter(null);
+            setGateFilter(null);
+            setTab(
+              nextTab === "ready"
+                ? "cleared"
+                : nextTab === "in_review"
+                ? "in_signoff"
+                : "held"
+            );
+            scrollToIndex();
+          }}
+        />
+
+        {/* Compact Portfolio Contact Strip */}
+        <PortfolioContactStrip artworks={artworks} />
+
+        {/* Contact-Sheet Artwork Index */}
+        <section id="proof-index" className="scroll-mt-16 py-6">
+          {/* Hairline Tab Bar */}
+          <div className="flex flex-col gap-3 border-b border-rule sm:flex-row sm:items-end sm:justify-between">
+            <div className="flex max-w-full items-center gap-5 overflow-x-auto">
               {(
                 [
                   { id: "all", label: "All", count: artworks.length },
-                  {
-                    id: "my_action",
-                    label: "My Action",
-                    count: metrics.myActionCount,
-                  },
-                  {
-                    id: "errors",
-                    label: "Has Errors",
-                    count: metrics.errorCount,
-                  },
-                  {
-                    id: "in_review",
-                    label: "In Review",
-                    count: metrics.inReviewCount,
-                  },
-                  {
-                    id: "ready",
-                    label: "Ready to Print",
-                    count: metrics.readyCount,
-                  },
+                  { id: "my_queue", label: "My Queue", count: metrics.myQueueCount },
+                  { id: "held", label: "Held", count: metrics.heldCount },
+                  { id: "in_signoff", label: "In Sign-Off", count: metrics.inSignOffCount },
+                  { id: "cleared", label: "Cleared", count: metrics.clearedCount },
                 ] as const
               ).map((item) => {
-                const active = chip === item.id;
+                const active = tab === item.id;
                 return (
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => setChip(item.id)}
-                    className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-full border px-3 text-[12px] font-medium transition-colors whitespace-nowrap ${
+                    onClick={() => setTab(item.id)}
+                    className={`relative shrink-0 whitespace-nowrap pb-2.5 text-[13px] font-medium transition-colors ${
                       active
-                        ? "border-accent bg-accent text-accent-fg"
-                        : "border-hairline bg-surface text-secondary hover:bg-subtle hover:text-primary"
+                        ? "border-b-2 border-ink text-ink"
+                        : "border-b-2 border-transparent text-ink-muted hover:text-ink"
                     }`}
                   >
-                    <span>{item.label}</span>
-                    <span
-                      className={`font-mono text-[10px] font-semibold tabular-nums ${
-                        active ? "opacity-80" : "text-muted"
-                      }`}
-                    >
+                    {item.label}
+                    <sup className="ml-1 font-mono text-[10px] tabular-nums text-ink-faint">
                       {item.count}
-                    </span>
+                    </sup>
                   </button>
                 );
               })}
@@ -321,199 +378,263 @@ export default function DashboardPage() {
                 <button
                   type="button"
                   onClick={clearFilters}
-                  className="inline-flex min-h-[36px] shrink-0 items-center px-2.5 text-[12px] font-medium text-accent hover:underline whitespace-nowrap"
+                  className="shrink-0 whitespace-nowrap pb-2.5 font-mono text-[10px] uppercase tracking-[0.08em] text-ink underline underline-offset-4"
                 >
                   Reset
                 </button>
               )}
             </div>
 
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="flex shrink-0 items-center gap-4 pb-2.5 text-[12px]">
               <a
                 href={`${API_BASE_URL}/api/export/batch-csv`}
-                className="inline-flex min-h-[36px] items-center rounded-full border border-hairline bg-surface px-3.5 text-[12px] font-medium text-secondary hover:bg-subtle hover:text-primary whitespace-nowrap"
+                className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-muted underline decoration-rule underline-offset-4 hover:text-ink hover:decoration-ink whitespace-nowrap"
               >
                 Export CSV
               </a>
-
-              <div className="inline-flex rounded-full border border-hairline bg-subtle p-0.5 text-[12px] font-medium">
+              <span className="h-3 w-px bg-rule" />
+              <div className="flex items-center gap-2.5">
                 <button
                   type="button"
-                  onClick={() => setViewMode("gallery")}
-                  aria-label="Gallery view"
-                  aria-pressed={viewMode === "gallery"}
-                  className={`min-h-[32px] rounded-full px-3 transition-colors ${
-                    viewMode === "gallery"
-                      ? "bg-surface text-primary shadow-card"
-                      : "text-muted hover:text-primary"
+                  onClick={() => setViewMode("sheet")}
+                  aria-label="Contact Sheet view"
+                  aria-pressed={viewMode === "sheet"}
+                  className={`font-medium transition-colors ${
+                    viewMode === "sheet"
+                      ? "text-ink underline decoration-ink underline-offset-4"
+                      : "text-ink-muted hover:text-ink"
                   }`}
                 >
-                  Gallery
+                  Contact Sheet
                 </button>
+                <span className="text-ink-faint">/</span>
                 <button
                   type="button"
                   onClick={() => setViewMode("table")}
-                  aria-label="Table view"
+                  aria-label="Ledger Table view"
                   aria-pressed={viewMode === "table"}
-                  className={`min-h-[32px] rounded-full px-3 transition-colors ${
+                  className={`font-medium transition-colors ${
                     viewMode === "table"
-                      ? "bg-surface text-primary shadow-card"
-                      : "text-muted hover:text-primary"
+                      ? "text-ink underline decoration-ink underline-offset-4"
+                      : "text-ink-muted hover:text-ink"
                   }`}
                 >
-                  Table
+                  Ledger Table
                 </button>
               </div>
             </div>
           </div>
 
-          {error ? (
-            <div
-              className="rounded-2xl border p-6 text-sm"
-              style={{
-                backgroundColor: "var(--danger-soft)",
-                borderColor: "var(--danger)",
-                color: "var(--danger)",
-              }}
-            >
-              Failed to load PackGuard API: {error.message}
-            </div>
-          ) : isLoading ? (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {Array.from({ length: 8 }).map((_, i) => (
-                <div
-                  key={i}
-                  className="overflow-hidden rounded-xl border border-hairline bg-surface"
-                >
-                  <div className="skeleton-shimmer aspect-[4/3] w-full" />
-                  <div className="space-y-2 p-3.5">
-                    <div className="skeleton-shimmer h-4 w-3/4 rounded" />
-                    <div className="skeleton-shimmer h-3 w-1/2 rounded" />
+          {/* Content */}
+          <div className="pt-5">
+            {error ? (
+              <div
+                className="border-l-2 p-4 text-sm"
+                style={{
+                  borderColor: "var(--vermilion)",
+                  backgroundColor: "var(--vermilion-soft)",
+                  color: "var(--vermilion)",
+                }}
+              >
+                Could not load PackGuard API: {error.message}
+              </div>
+            ) : isLoading ? (
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {Array.from({ length: 8 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="rounded-[2px] border border-rule bg-surface"
+                  >
+                    <div className="skeleton-shimmer aspect-[4/3] w-full" />
+                    <div className="space-y-2 p-3.5">
+                      <div className="skeleton-shimmer h-4 w-3/4" />
+                      <div className="skeleton-shimmer h-3 w-1/2" />
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
-          ) : filtered.length === 0 ? (
-            <div className="rounded-2xl border border-hairline bg-surface p-12 text-center shadow-card">
-              <p className="text-sm font-semibold text-primary">
-                No artworks match the active filters
-              </p>
-              <p className="mt-1 text-xs text-muted">
-                Clear the active selection to browse all {artworks.length} SKUs.
-              </p>
-              {hasAnyFilter && (
-                <button
-                  type="button"
-                  onClick={clearFilters}
-                  className="mt-4 inline-flex min-h-[38px] items-center rounded-full bg-accent px-4 text-[12px] font-semibold text-accent-fg hover:bg-accent-hover"
-                >
-                  Reset All Filters
-                </button>
-              )}
-            </div>
-          ) : viewMode === "gallery" ? (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {filtered.map((item) => (
-                <LightTableCard
-                  key={item.id}
-                  item={item}
-                  highlight={metrics.isMyAction(item)}
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="overflow-hidden rounded-2xl border border-hairline bg-surface shadow-card">
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[760px] border-collapse text-left text-[13px]">
-                  <thead>
-                    <tr className="border-b border-hairline bg-subtle/70 text-[10px] font-medium uppercase tracking-[0.12em] text-muted">
-                      {(
-                        [
-                          { id: "code", label: "SKU" },
-                          { id: "product_name", label: "Product" },
-                          { id: "version", label: "Ver" },
-                          { id: "status", label: "Status" },
-                          { id: "issues", label: "Checks" },
-                          { id: "gate", label: "Gate Progress" },
-                          { id: "updated", label: "Updated" },
-                        ] as const
-                      ).map((col) => (
-                        <th key={col.id} className="px-4 py-3 whitespace-nowrap">
-                          <button
-                            type="button"
-                            onClick={() => toggleSort(col.id)}
-                            className="inline-flex items-center gap-1 hover:text-primary"
+                ))}
+              </div>
+            ) : filtered.length === 0 ? (
+              <div className="border border-rule bg-surface px-6 py-12 text-center">
+                <p className="font-serif text-[20px] text-ink">
+                  No proofs match the active selection
+                </p>
+                <p className="mt-1 text-[13px] text-ink-muted">
+                  Reset filters to view all {artworks.length} artworks in this batch.
+                </p>
+                {hasAnyFilter && (
+                  <button
+                    type="button"
+                    onClick={clearFilters}
+                    className="mt-4 min-h-[36px] rounded-[2px] bg-action px-4 text-[12px] font-medium text-action-fg hover:bg-action-hover"
+                  >
+                    Show All Proofs
+                  </button>
+                )}
+              </div>
+            ) : viewMode === "sheet" ? (
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {filtered.map((item) => {
+                  const statusText =
+                    item.workflow_status === "READY_TO_PRINT"
+                      ? "Cleared for press"
+                      : item.issue_count > 0
+                      ? `${item.issue_count} preflight ${
+                          item.issue_count === 1 ? "defect" : "defects"
+                        }`
+                      : item.workflow_status === "CHANGES_REQUESTED"
+                      ? "Held for revision"
+                      : "In sign-off";
+                  const statusColor =
+                    item.workflow_status === "READY_TO_PRINT"
+                      ? "var(--botanical)"
+                      : item.issue_count > 0
+                      ? "var(--vermilion)"
+                      : item.workflow_status === "CHANGES_REQUESTED"
+                      ? "var(--ochre)"
+                      : "var(--pressblue)";
+
+                  return (
+                    <Link
+                      key={item.id}
+                      href={`/artworks/${item.id}`}
+                      onMouseEnter={() => preloadArtwork(item.id)}
+                      onFocus={() => preloadArtwork(item.id)}
+                      className="group flex min-w-0 flex-col rounded-[2px] border border-rule bg-surface transition-colors hover:border-ink-muted focus:outline-none"
+                    >
+                      {/* Top Hairline Metadata Strip */}
+                      <div className="flex items-center justify-between border-b border-rule px-3 py-1.5 font-mono text-[10px] text-ink-muted">
+                        <span className="font-medium text-ink">{item.code}</span>
+                        <span>v{item.latest_version_number}</span>
+                      </div>
+
+                      {/* Matte Paper Preview Well */}
+                      <div className="aspect-[4/3] w-full overflow-hidden border-b border-rule bg-mat/70 p-3.5">
+                        <img
+                          src={resolveAssetUrl(item.thumbnail_url)}
+                          alt={`${item.code} ${item.product_name}`}
+                          loading="lazy"
+                          decoding="async"
+                          className="h-full w-full object-contain"
+                        />
+                      </div>
+
+                      {/* Editorial Footer */}
+                      <div className="flex flex-1 flex-col justify-between gap-3 p-3.5">
+                        <h3 className="line-clamp-2 font-serif text-[17px] font-normal leading-snug text-ink group-hover:underline group-hover:decoration-rule group-hover:underline-offset-4">
+                          {item.product_name}
+                        </h3>
+
+                        <div className="flex items-center justify-between gap-2 pt-1">
+                          <span
+                            className="text-[11px] font-medium"
+                            style={{ color: statusColor }}
                           >
-                            {col.label}
-                            <span className="font-mono text-[9px] text-caption">
-                              {sortField === col.id
-                                ? sortDir === "asc"
-                                  ? "↑"
-                                  : "↓"
-                                : ""}
-                            </span>
-                          </button>
-                        </th>
-                      ))}
-                      <th className="px-4 py-3 text-right">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-hairline">
-                    {filtered.map((item) => (
-                      <tr
-                        key={item.id}
-                        onMouseEnter={() => preloadArtwork(item.id)}
-                        className="transition-colors hover:bg-subtle/50"
-                      >
-                        <td className="px-4 py-3 font-mono text-[12px] font-semibold text-primary whitespace-nowrap">
-                          {item.code}
-                        </td>
-                        <td className="px-4 py-3">
-                          <Link
-                            href={`/artworks/${item.id}`}
-                            className="font-medium text-primary hover:text-accent"
-                          >
-                            {item.product_name}
-                          </Link>
-                        </td>
-                        <td className="px-4 py-3 font-mono text-[12px] text-secondary whitespace-nowrap">
-                          v{item.latest_version_number}
-                        </td>
-                        <td className="px-4 py-3 whitespace-nowrap">
-                          <WorkflowBadge status={item.workflow_status} />
-                        </td>
-                        <td className="px-4 py-3 whitespace-nowrap">
-                          <AutoCheckBadge
-                            status={item.auto_check_status}
-                            issueCount={item.issue_count}
-                            compact
-                          />
-                        </td>
-                        <td className="px-4 py-3 whitespace-nowrap">
-                          <StepDots
+                            {statusText}
+                          </span>
+                          <SignOffRuler
                             completedSteps={item.completed_steps}
                             workflowStatus={item.workflow_status}
-                            variant="bars"
                           />
-                        </td>
-                        <td className="px-4 py-3 font-mono text-[11px] tabular-nums text-muted whitespace-nowrap">
-                          {formatTimestamp(item.updated_at)}
-                        </td>
-                        <td className="px-4 py-3 text-right whitespace-nowrap">
-                          <Link
-                            href={`/artworks/${item.id}`}
-                            className="inline-flex min-h-[32px] items-center rounded-full border border-hairline bg-surface px-3 text-[11px] font-medium text-primary hover:bg-accent-soft hover:text-accent"
-                          >
-                            Inspect
-                          </Link>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                        </div>
+                      </div>
+                    </Link>
+                  );
+                })}
               </div>
-            </div>
-          )}
+            ) : (
+              <div className="overflow-hidden border border-rule bg-surface">
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[760px] border-collapse text-left text-[13px]">
+                    <thead>
+                      <tr className="border-b border-rule bg-mat/50 font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-ink-muted">
+                        {(
+                          [
+                            { id: "code", label: "SKU" },
+                            { id: "product_name", label: "Product" },
+                            { id: "version", label: "Rev" },
+                            { id: "status", label: "Status" },
+                            { id: "issues", label: "Preflight" },
+                            { id: "gate", label: "Sign-Off" },
+                            { id: "updated", label: "Updated" },
+                          ] as const
+                        ).map((col) => (
+                          <th key={col.id} className="px-4 py-2.5 whitespace-nowrap">
+                            <button
+                              type="button"
+                              onClick={() => toggleSort(col.id)}
+                              className="inline-flex items-center gap-1 hover:text-ink"
+                            >
+                              {col.label}
+                              <span className="text-[9px] text-ink-faint">
+                                {sortField === col.id
+                                  ? sortDir === "asc"
+                                    ? "↑"
+                                    : "↓"
+                                  : ""}
+                              </span>
+                            </button>
+                          </th>
+                        ))}
+                        <th className="px-4 py-2.5 text-right">Open</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-rule">
+                      {filtered.map((item) => (
+                        <tr
+                          key={item.id}
+                          onMouseEnter={() => preloadArtwork(item.id)}
+                          className="transition-colors hover:bg-mat/35"
+                        >
+                          <td className="px-4 py-3 font-mono text-[12px] font-medium text-ink whitespace-nowrap">
+                            {item.code}
+                          </td>
+                          <td className="px-4 py-3">
+                            <Link
+                              href={`/artworks/${item.id}`}
+                              className="font-serif text-[16px] text-ink hover:underline underline-offset-4"
+                            >
+                              {item.product_name}
+                            </Link>
+                          </td>
+                          <td className="px-4 py-3 font-mono text-[12px] text-ink-secondary whitespace-nowrap">
+                            v{item.latest_version_number}
+                          </td>
+                          <td className="px-4 py-3 whitespace-nowrap">
+                            <WorkflowBadge status={item.workflow_status} />
+                          </td>
+                          <td className="px-4 py-3 whitespace-nowrap">
+                            <AutoCheckBadge
+                              status={item.auto_check_status}
+                              issueCount={item.issue_count}
+                              compact
+                            />
+                          </td>
+                          <td className="px-4 py-3 whitespace-nowrap">
+                            <SignOffRuler
+                              completedSteps={item.completed_steps}
+                              workflowStatus={item.workflow_status}
+                              showCount
+                            />
+                          </td>
+                          <td className="px-4 py-3 font-mono text-[11px] tabular-nums text-ink-muted whitespace-nowrap">
+                            {formatTimestamp(item.updated_at)}
+                          </td>
+                          <td className="px-4 py-3 text-right whitespace-nowrap">
+                            <Link
+                              href={`/artworks/${item.id}`}
+                              className="font-mono text-[10px] uppercase tracking-[0.06em] text-ink underline decoration-rule underline-offset-4 hover:decoration-ink"
+                            >
+                              Inspect →
+                            </Link>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </div>
         </section>
       </main>
 
