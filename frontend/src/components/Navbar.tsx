@@ -88,9 +88,9 @@ export function Navbar({
           {/* Masthead Wordmark */}
           <Link
             href="/"
-            className="flex min-w-0 shrink-0 items-center gap-3 focus:outline-none"
+            className="flex min-w-0 shrink-0 items-center gap-2 focus:outline-none sm:gap-3"
           >
-            <span className="font-serif text-[22px] font-medium leading-none tracking-[-0.02em] text-ink">
+            <span className="font-serif text-[19px] font-medium leading-none tracking-[-0.02em] text-ink sm:text-[22px]">
               PackGuard
             </span>
             <span
@@ -103,7 +103,7 @@ export function Navbar({
           </Link>
 
           {/* Right Controls */}
-          <div className="flex min-w-0 shrink-0 items-center gap-2 sm:gap-3.5">
+          <div className="flex min-w-0 shrink-0 items-center gap-1.5 sm:gap-3">
             {/* Borderless Underline Search (desktop) */}
             {onSearchChange && (
               <div className="relative hidden w-48 lg:block xl:w-56">
@@ -126,7 +126,7 @@ export function Navbar({
             <button
               type="button"
               onClick={onOpenAuditModal}
-              className="inline-flex min-h-[36px] items-center gap-2 px-1 text-[12px] font-medium text-ink-secondary transition-colors hover:text-ink whitespace-nowrap"
+              className="inline-flex min-h-[34px] items-center gap-1.5 px-1 text-[11px] font-medium text-ink-secondary transition-colors hover:text-ink whitespace-nowrap sm:min-h-[36px] sm:gap-2 sm:text-[12px]"
               title="Verify tamper-evident SHA-256 audit log"
             >
               <span
@@ -140,7 +140,7 @@ export function Navbar({
               <span className="hidden md:inline">
                 Audit Log · {isVerified ? "Verified" : "Alert"}
               </span>
-              <span className="md:hidden">Log</span>
+              <span className="hidden sm:inline md:hidden">Log</span>
             </button>
 
             <span className="hidden h-4 w-px bg-rule sm:inline-block" />
@@ -152,10 +152,10 @@ export function Navbar({
                 onClick={() => setRoleOpen((o) => !o)}
                 aria-haspopup="listbox"
                 aria-expanded={roleOpen}
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[2px] border border-rule bg-surface px-2.5 text-[12px] transition-colors hover:border-ink-muted"
+                className="inline-flex min-h-[34px] items-center gap-1 rounded-[2px] border border-rule bg-surface px-2 text-[11px] transition-colors hover:border-ink-muted sm:min-h-[36px] sm:gap-1.5 sm:px-2.5 sm:text-[12px]"
               >
-                <span className="max-w-[92px] truncate font-medium text-ink sm:max-w-[120px]">
-                  {activeUser?.name.replace(/\s*\(.*?\)\s*/g, "") || "Reviewer"}
+                <span className="max-w-[60px] truncate font-medium text-ink sm:max-w-[120px]">
+                  {activeUser?.name.replace(/\s*\(.*?\)\s*/g, "") || "Role"}
                 </span>
                 <span className="hidden font-mono text-[10px] uppercase tracking-[0.04em] text-ink-muted xl:inline">
                   {activeUser ? getShortRole(activeUser.role) : ""}
@@ -230,7 +230,7 @@ export function Navbar({
                   : "Switch to Night theme"
               }
               title="Toggle Archival / Darkroom mode (T)"
-              className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-[2px] border border-rule bg-surface text-ink-secondary transition-colors hover:border-ink-muted hover:text-ink"
+              className="inline-flex min-h-[34px] min-w-[34px] items-center justify-center rounded-[2px] border border-rule bg-surface text-ink-secondary transition-colors hover:border-ink-muted hover:text-ink sm:min-h-[36px] sm:min-w-[36px]"
             >
               {mounted && theme === "dark" ? (
                 <Sun className="h-3.5 w-3.5" />
@@ -243,7 +243,7 @@ export function Navbar({
             <button
               type="button"
               onClick={onOpenUploadModal}
-              className="btn-editorial inline-flex min-h-[36px] items-center rounded-[2px] bg-action px-3.5 text-[12px] font-medium text-action-fg transition-colors hover:bg-action-hover whitespace-nowrap"
+              className="btn-editorial inline-flex min-h-[34px] items-center rounded-[2px] bg-action px-2.5 text-[11px] font-medium text-action-fg transition-colors hover:bg-action-hover whitespace-nowrap sm:min-h-[36px] sm:px-3.5 sm:text-[12px]"
             >
               <span className="btn-label-wrap hidden sm:inline-flex">
                 <span className="btn-label-primary">Upload Proof</span>

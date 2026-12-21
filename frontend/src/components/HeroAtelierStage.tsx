@@ -108,6 +108,16 @@ export function HeroAtelierStage({
   const lensRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
   const resumeTimerRef = useRef<number | null>(null);
+  const [lensSize, setLensSize] = useState(LOUPE_SIZE);
+
+  useEffect(() => {
+    const syncSize = () => {
+      setLensSize(window.innerWidth < 640 ? 96 : LOUPE_SIZE);
+    };
+    syncSize();
+    window.addEventListener("resize", syncSize);
+    return () => window.removeEventListener("resize", syncSize);
+  }, []);
 
   const activeArtwork =
     filmstrip.find((a) => a.code === selectedCode) || filmstrip[0] || null;
@@ -193,14 +203,14 @@ export function HeroAtelierStage({
       const lens = lensRef.current;
       if (!lens || w <= 0 || h <= 0) return;
 
-      const pad = smooth ? Math.min(LOUPE_SIZE * 0.36, 52) : 0;
+      const pad = smooth ? lensSize * 0.52 : 0;
       const cx = Math.max(pad, Math.min(w - pad, x));
       const cy = Math.max(pad, Math.min(h - pad, y));
 
-      const tx = cx - LOUPE_SIZE / 2;
-      const ty = cy - LOUPE_SIZE / 2;
-      const bgX = -(x * LOUPE_ZOOM - LOUPE_SIZE / 2);
-      const bgY = -(y * LOUPE_ZOOM - LOUPE_SIZE / 2);
+      const tx = cx - lensSize / 2;
+      const ty = cy - lensSize / 2;
+      const bgX = -(x * LOUPE_ZOOM - lensSize / 2);
+      const bgY = -(y * LOUPE_ZOOM - lensSize / 2);
       lens.style.transition = smooth
         ? "transform 780ms cubic-bezier(0.22, 1, 0.36, 1), background-position 780ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease"
         : "opacity 120ms ease";
@@ -208,7 +218,7 @@ export function HeroAtelierStage({
       lens.style.backgroundSize = `${w * LOUPE_ZOOM}px ${h * LOUPE_ZOOM}px`;
       lens.style.backgroundPosition = `${bgX}px ${bgY}px`;
     },
-    []
+    [lensSize]
   );
 
   useEffect(() => {
@@ -419,7 +429,7 @@ export function HeroAtelierStage({
           >
             <div className="overflow-hidden rounded-[4px] border border-rule bg-surface/90 shadow-atelier backdrop-blur-sm">
               {/* Top Studio Controls Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule px-4 py-2.5">
+              <div className="relative z-30 flex flex-wrap items-center justify-between gap-2 border-b border-rule bg-surface px-4 py-2.5">
                 <div className="flex min-w-0 items-center gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted">
                   <span
                     className="live-square-breathe h-[6px] w-[6px] shrink-0 rounded-full"
@@ -569,8 +579,8 @@ export function HeroAtelierStage({
                           showLens ? "opacity-100" : "opacity-0"
                         }`}
                         style={{
-                          width: `${LOUPE_SIZE}px`,
-                          height: `${LOUPE_SIZE}px`,
+                          width: `${lensSize}px`,
+                          height: `${lensSize}px`,
                           border: "2.5px solid var(--loupe-rim)",
                           backgroundColor: "var(--paper-frame)",
                           backgroundImage: `url(${resolveAssetUrl(activeArtwork.thumbnail_url)})`,

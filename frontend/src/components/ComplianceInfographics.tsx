@@ -257,15 +257,81 @@ export function ComplianceInfographics({
             )}
           </div>
 
-          {/* Luminous Animated Flowing Track */}
-          <div className="relative mt-6 hidden h-[3px] w-full overflow-hidden rounded-full bg-mat lg:block">
-            <div
-              className="pipeline-flow-pulse absolute inset-y-0 w-1/3 rounded-full"
-              style={{
-                background:
-                  "linear-gradient(90deg, transparent 0%, var(--gold) 50%, transparent 100%)",
-              }}
-            />
+          {/* Live Batch Proportion Bar */}
+          <div className="mt-5 rounded-[3px] border border-rule bg-elevated p-3.5">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-muted">
+              <span>Batch Distribution</span>
+              <span className="tabular-nums text-ink">{artworks.length} Total Proofs</span>
+            </div>
+            <div className="flex h-2.5 w-full overflow-hidden rounded-[2px] bg-mat">
+              <div
+                className="h-full transition-all duration-700"
+                style={{
+                  width: entered ? `${Math.round(((artworks.filter((a) => a.workflow_status === "READY_TO_PRINT").length) / total) * 100)}%` : "0%",
+                  backgroundColor: "var(--botanical)",
+                }}
+              />
+              <div
+                className="h-full transition-all duration-700"
+                style={{
+                  width: entered ? `${Math.round(((artworks.filter((a) => a.workflow_status.startsWith("PENDING_")).length) / total) * 100)}%` : "0%",
+                  backgroundColor: "var(--gold)",
+                }}
+              />
+              <div
+                className="h-full transition-all duration-700"
+                style={{
+                  width: entered ? `${Math.round(((artworks.filter((a) => a.workflow_status === "CHANGES_REQUESTED").length) / total) * 100)}%` : "0%",
+                  backgroundColor: "var(--vermilion)",
+                }}
+              />
+            </div>
+            <div className="mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-1 font-mono text-[10px] tabular-nums text-ink-secondary">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-[1px]" style={{ backgroundColor: "var(--botanical)" }} />
+                {artworks.filter((a) => a.workflow_status === "READY_TO_PRINT").length} Ready to Print
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-[1px]" style={{ backgroundColor: "var(--gold)" }} />
+                {artworks.filter((a) => a.workflow_status.startsWith("PENDING_")).length} In Approval Queue
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-[1px]" style={{ backgroundColor: "var(--vermilion)" }} />
+                {artworks.filter((a) => a.workflow_status === "CHANGES_REQUESTED").length} Changes Requested
+              </span>
+            </div>
+          </div>
+
+          {/* Luminous Animated Flowing Track w/ 5 Gate Nodes */}
+          <div className="relative mt-6 hidden items-center lg:flex">
+            <div className="relative h-[3px] w-full overflow-hidden rounded-full bg-mat">
+              <div
+                className="pipeline-flow-pulse absolute inset-y-0 w-1/3 rounded-full"
+                style={{
+                  background:
+                    "linear-gradient(90deg, transparent 0%, var(--gold) 50%, transparent 100%)",
+                }}
+              />
+            </div>
+            <div className="pointer-events-none absolute inset-x-0 grid grid-cols-5">
+              {gates.map((g) => (
+                <div key={`node-${g.status}`} className="flex justify-center">
+                  <span
+                    className={`h-2.5 w-2.5 rounded-full border-2 border-surface ${
+                      g.status === busiestStatus ? "live-square-breathe" : ""
+                    }`}
+                    style={{
+                      backgroundColor:
+                        g.status === busiestStatus
+                          ? "var(--gold)"
+                          : g.count > 0
+                          ? "var(--pressblue)"
+                          : "var(--botanical)",
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
           </div>
 
           {/* Interactive Station Cards */}
