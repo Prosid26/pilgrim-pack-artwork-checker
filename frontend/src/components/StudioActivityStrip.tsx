@@ -10,7 +10,7 @@ interface MarqueeItem {
   text: string;
   href?: string;
   action?: "audit";
-  tone: "botanical" | "vermilion" | "pressblue" | "ochre";
+  tone: "botanical" | "vermilion" | "pressblue" | "gold";
 }
 
 export function StudioActivityStrip({
@@ -32,8 +32,8 @@ export function StudioActivityStrip({
       const held = artworks.filter((a) => a.issue_count > 0).length;
       list.push({
         id: "batch-summary",
-        text: `BATCH · ${cleared} CLEARED / ${held} HELD OF ${artworks.length} PROOFS`,
-        tone: "botanical",
+        text: `BATCH RELEASE · ${cleared} CLEARED / ${held} HELD OF ${artworks.length} PROOFS`,
+        tone: "gold",
       });
     }
 
@@ -41,8 +41,8 @@ export function StudioActivityStrip({
       list.push({
         id: "audit-ledger",
         text: auditStatus.valid
-          ? `AUDIT LEDGER · ${auditStatus.total_entries} SHA-256 ENTRIES VERIFIED`
-          : `AUDIT LEDGER · ALERT AT ENTRY #${auditStatus.broken_at_seq}`,
+          ? `SHA-256 AUDIT CHAIN · ${auditStatus.total_entries} BLOCKS VERIFIED`
+          : `SHA-256 AUDIT ALERT · ENTRY #${auditStatus.broken_at_seq}`,
         action: "audit",
         tone: auditStatus.valid ? "botanical" : "vermilion",
       });
@@ -52,7 +52,7 @@ export function StudioActivityStrip({
       if (a.issue_count > 0) {
         list.push({
           id: `flag-${a.id}`,
-          text: `${a.code} · ${a.issue_count} ${a.issue_count === 1 ? "FLAG" : "FLAGS"} · ${a.product_name.toUpperCase()}`,
+          text: `${a.code} · ${a.issue_count} ${a.issue_count === 1 ? "DEFECT" : "DEFECTS"} · ${a.product_name.toUpperCase()}`,
           href: `/artworks/${a.id}`,
           tone: "vermilion",
         });
@@ -89,7 +89,7 @@ export function StudioActivityStrip({
     botanical: "var(--botanical)",
     vermilion: "var(--vermilion)",
     pressblue: "var(--pressblue)",
-    ochre: "var(--ochre)",
+    gold: "var(--gold)",
   };
 
   const renderTrack = (prefix: string) =>
@@ -101,16 +101,20 @@ export function StudioActivityStrip({
             if (item.action === "audit") onOpenAuditModal();
             else if (item.href) router.push(item.href);
           }}
-          className="inline-flex items-center gap-2 whitespace-nowrap px-4 font-mono text-[10px] font-medium tracking-[0.1em] text-ink-secondary transition-colors hover:text-ink"
+          className="inline-flex items-center gap-2.5 whitespace-nowrap px-5 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-ink transition-colors hover:text-gold"
         >
           <span
-            className="h-[5px] w-[5px] shrink-0"
+            className="h-[6px] w-[6px] shrink-0 rounded-full"
             style={{ backgroundColor: colorMap[item.tone] }}
           />
           <span>{item.text}</span>
         </button>
-        <span aria-hidden="true" className="text-ink-faint">
-          —
+        <span
+          aria-hidden="true"
+          className="text-[10px] leading-none"
+          style={{ color: "var(--gold)" }}
+        >
+          ◆
         </span>
       </span>
     ));
@@ -118,13 +122,17 @@ export function StudioActivityStrip({
   return (
     <div
       data-live-marquee="true"
-      className="marquee-wrap relative flex h-9 items-center overflow-hidden border-b border-rule bg-surface"
+      className="marquee-wrap relative flex h-11 items-center overflow-hidden border-b border-rule bg-elevated/95"
+      style={{
+        backgroundImage:
+          "linear-gradient(90deg, var(--gold-soft) 0%, transparent 18%, transparent 82%, var(--gold-soft) 100%)",
+      }}
     >
-      {/* Left Fixed Label */}
-      <div className="z-10 flex h-full shrink-0 items-center gap-2 border-r border-rule bg-surface px-3 font-mono text-[9px] font-medium uppercase tracking-[0.14em] text-ink sm:px-5">
+      {/* Left Fixed Wire Label */}
+      <div className="z-10 flex h-full shrink-0 items-center gap-2 border-r border-rule bg-surface/95 px-3.5 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-ink backdrop-blur-sm sm:px-5">
         <span
-          className="live-square-breathe h-[5px] w-[5px] shrink-0"
-          style={{ backgroundColor: "var(--botanical)" }}
+          className="live-square-breathe h-[6px] w-[6px] shrink-0 rounded-full"
+          style={{ backgroundColor: "var(--gold)" }}
         />
         <span className="hidden sm:inline">Live Press Wire</span>
         <span className="sm:hidden">Live</span>

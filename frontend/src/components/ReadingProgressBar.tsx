@@ -35,8 +35,9 @@ export function ReadingProgressBar() {
       className="pointer-events-none absolute bottom-0 left-0 h-[2px] w-full overflow-hidden bg-transparent"
     >
       <div
-        className="h-full w-full origin-left bg-ink"
+        className="h-full w-full origin-left"
         style={{
+          backgroundColor: "var(--gold)",
           transform: `scaleX(${progress})`,
           transition: "transform 80ms linear",
         }}

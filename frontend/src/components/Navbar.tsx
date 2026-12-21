@@ -82,7 +82,7 @@ export function Navbar({
   }, [onSearchChange]);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-rule bg-surface/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-30 border-b border-rule bg-surface/90 backdrop-blur-md">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
         <div className="flex h-14 items-center justify-between gap-3">
           {/* Masthead Wordmark */}
@@ -90,12 +90,15 @@ export function Navbar({
             href="/"
             className="flex min-w-0 shrink-0 items-center gap-3 focus:outline-none"
           >
-            <span className="font-serif text-[21px] font-medium leading-none tracking-[-0.02em] text-ink">
+            <span className="font-serif text-[22px] font-medium leading-none tracking-[-0.02em] text-ink">
               PackGuard
             </span>
-            <span className="hidden h-3.5 w-px bg-rule sm:inline-block" />
-            <span className="hidden font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink-muted sm:inline">
-              Pilgrim Pre-Press
+            <span
+              className="hidden h-3.5 w-px sm:inline-block"
+              style={{ backgroundColor: "var(--gold)" }}
+            />
+            <span className="hidden font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-gold sm:inline">
+              Pilgrim Atelier
             </span>
           </Link>
 

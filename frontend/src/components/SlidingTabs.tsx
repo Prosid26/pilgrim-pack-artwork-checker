@@ -78,11 +78,12 @@ export function SlidingTabs<T extends string>({
         );
       })}
 
-      {/* Gliding 1.5px Ink Underline */}
+      {/* Gliding 2px Champagne Gold Underline */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 left-0 h-[1.5px] bg-ink"
+        className="pointer-events-none absolute bottom-0 left-0 h-[2px]"
         style={{
+          backgroundColor: "var(--gold)",
           width: `${indicator.w}px`,
           transform: `translateX(${indicator.x}px)`,
           opacity: indicator.ready ? 1 : 0,

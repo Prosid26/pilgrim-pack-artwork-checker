@@ -195,10 +195,17 @@ export function ArtworkViewer({
               left: `${-1 + stackIdx * 24}px`,
               top: "-18px",
             }}
-            className={`pointer-events-auto absolute flex h-[18px] min-w-[21px] items-center justify-center rounded-[1px] px-1 font-mono text-[9px] font-medium text-surface transition-opacity hover:opacity-100 focus:outline-none focus-visible:ring-1 focus-visible:ring-ink ${
+            className={`pointer-events-auto absolute flex h-[18px] min-w-[21px] items-center justify-center rounded-[2px] px-1 font-mono text-[9px] font-medium text-white transition-opacity hover:opacity-100 focus:outline-none focus-visible:ring-1 focus-visible:ring-ink ${
               isSelected ? "opacity-100 ring-1 ring-ink" : "opacity-95"
             }`}
           >
+            {isSelected && (
+              <span
+                aria-hidden="true"
+                className="pin-radar-ring pointer-events-none absolute inset-0 rounded-[2px]"
+                style={{ border: `1.5px solid ${color}` }}
+              />
+            )}
             {labelNum}
           </button>
         </div>
@@ -351,13 +358,13 @@ export function ArtworkViewer({
 
           {compareStyle === "side-by-side" ? (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div className="border border-rule bg-surface">
+              <div className="rounded-[3px] border border-rule bg-surface shadow-atelier">
                 <div className="flex items-center justify-between border-b border-rule px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-muted">
                   <span>v{previousVersion.version_number} · Prior</span>
                   <span>{previousVersion.check_findings.length} flags</span>
                 </div>
                 <div className="p-3">
-                  <div className="relative overflow-hidden border border-rule bg-surface">
+                  <div className="paper-proof-frame relative overflow-hidden rounded-[2px] border border-black/10 p-1">
                     <img
                       src={resolveAssetUrl(previousVersion.image_url)}
                       alt={previousVersion.filename}
@@ -386,13 +393,13 @@ export function ArtworkViewer({
                 </div>
               </div>
 
-              <div className="border border-ink bg-surface">
+              <div className="rounded-[3px] border border-gold/60 bg-surface shadow-atelier">
                 <div className="flex items-center justify-between border-b border-rule px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-ink">
                   <span>v{version.version_number} · Revised</span>
                   <span>{findings.length} flags</span>
                 </div>
                 <div className="p-3">
-                  <div className="relative border border-rule bg-surface">
+                  <div className="paper-proof-frame relative rounded-[2px] border border-black/10 p-1">
                     <img
                       src={resolveAssetUrl(version.image_url)}
                       alt={version.filename}
@@ -404,8 +411,8 @@ export function ArtworkViewer({
               </div>
             </div>
           ) : (
-            <div className="border border-rule bg-surface p-3 sm:p-5">
-              <div className="crop-marks mx-auto max-w-[760px]">
+            <div className="rounded-[3px] border border-rule bg-surface p-3 shadow-atelier sm:p-5">
+              <div className="crop-marks paper-proof-frame mx-auto max-w-[760px] rounded-[2px] p-1.5">
                 <div
                   ref={sliderRef}
                   onPointerDown={(e) => {
@@ -421,7 +428,7 @@ export function ArtworkViewer({
                   onPointerUp={() => {
                     draggingSlider.current = false;
                   }}
-                  className="relative cursor-ew-resize select-none touch-none overflow-hidden border border-rule bg-surface"
+                  className="relative cursor-ew-resize select-none touch-none overflow-hidden border border-black/10 bg-paper"
                 >
                   <img
                     src={resolveAssetUrl(version.image_url)}
@@ -486,9 +493,9 @@ export function ArtworkViewer({
                   ? "none"
                   : "transform 300ms cubic-bezier(0.22, 1, 0.36, 1)",
               }}
-              className="crop-marks relative w-full max-w-[920px]"
+              className="crop-marks paper-proof-frame relative w-full max-w-[920px] rounded-[2px] p-2"
             >
-              <div className="overflow-hidden border border-rule bg-surface">
+              <div className="overflow-hidden border border-black/10 bg-paper">
                 <div
                   className={`relative ${imageWidthClass}`}
                   style={{ transform: `translateX(${baseShiftX})` }}

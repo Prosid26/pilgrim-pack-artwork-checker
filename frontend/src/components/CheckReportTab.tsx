@@ -92,14 +92,24 @@ export function CheckReportTab({
           {f.detail}
         </p>
 
-        <div className="mt-2.5 flex flex-wrap items-baseline gap-x-2 gap-y-1 border-t border-rule/70 pt-2 font-mono text-[11px]">
-          <span style={{ color: "var(--botanical)" }} className="break-words">
-            {f.expected}
-          </span>
-          <span className="text-ink-faint">→</span>
-          <span style={{ color }} className="break-words">
-            {f.found}
-          </span>
+        <div className="mt-3 grid grid-cols-1 gap-1.5 rounded-[3px] border border-rule bg-elevated p-2.5 font-mono text-[11px] sm:grid-cols-[1fr_auto_1fr] sm:items-center">
+          <div className="min-w-0">
+            <span className="block text-[9px] uppercase tracking-[0.08em] text-ink-faint">
+              Expected
+            </span>
+            <span style={{ color: "var(--botanical)" }} className="break-words font-medium">
+              {f.expected}
+            </span>
+          </div>
+          <span className="hidden text-gold sm:inline">→</span>
+          <div className="min-w-0 border-t border-rule pt-1.5 sm:border-t-0 sm:pt-0 sm:text-right">
+            <span className="block text-[9px] uppercase tracking-[0.08em] text-ink-faint">
+              Found on Pack
+            </span>
+            <span style={{ color }} className="break-words font-medium">
+              {f.found}
+            </span>
+          </div>
         </div>
       </button>
     );

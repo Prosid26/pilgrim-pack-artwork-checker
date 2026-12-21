@@ -140,10 +140,10 @@ export function SignOffRuler({
             <span
               key={step.num}
               title={`0${step.num} ${step.label}: ${stateText}`}
-              className="h-[2px] w-3.5"
+              className="w-3.5 rounded-[1px]"
               style={{
                 backgroundColor: color,
-                height: isCurrent ? "3px" : "2px",
+                height: isCurrent ? "4px" : "3px",
               }}
             />
           );

@@ -3,67 +3,83 @@
 @tailwind utilities;
 
 :root {
-  /* Day Theme — Archival Proof Sheet */
-  --bg-canvas: #f4f1ea;
-  --bg-surface: #fcfbf8;
-  --bg-mat: #eae5db;
-  --border-rule: #d8d1c4;
+  /* Day Theme — Warm Ivory Atelier */
+  --bg-canvas: #f6f2e9;
+  --bg-surface: #fffdf9;
+  --bg-surface-elevated: #ffffff;
+  --bg-mat: #ece6da;
+  --paper-frame: #f9f6f0;
+  --border-rule: rgba(23, 21, 18, 0.11);
 
-  --ink-primary: #191816;
-  --ink-secondary: #4e4b45;
-  --ink-muted: #77726a;
-  --ink-faint: #9a948a;
+  --ink-primary: #171512;
+  --ink-secondary: #4b463f;
+  --ink-muted: #726c61;
+  --ink-faint: #989184;
 
-  --action: #1b3b32;
-  --action-hover: #132b24;
-  --action-fg: #fcfbf8;
+  --gold: #a68346;
+  --gold-soft: rgba(166, 131, 70, 0.12);
+  --gold-glow: rgba(166, 131, 70, 0.22);
+
+  --action: #1b4332;
+  --action-hover: #143326;
+  --action-fg: #fffdf9;
 
   --vermilion: #b83227;
-  --vermilion-soft: #f8e8e6;
-  --ochre: #9a6310;
-  --ochre-soft: #f7efe0;
-  --botanical: #236146;
-  --botanical-soft: #e5f1eb;
-  --pressblue: #2f487a;
-  --pressblue-soft: #e8eef7;
+  --vermilion-soft: #f9eae7;
+  --ochre: #9f6712;
+  --ochre-soft: #f8f0df;
+  --botanical: #1e6146;
+  --botanical-soft: #e6f2ec;
+  --pressblue: #2e4d82;
+  --pressblue-soft: #e8eef8;
 
-  --crop-mark: #8c8579;
-  --loupe-rim: #191816;
-  --skeleton-a: #e8e3d9;
-  --skeleton-b: #f1ede4;
+  --crop-mark: #96876f;
+  --loupe-rim: #1b1916;
+  --skeleton-a: #ebe5d9;
+  --skeleton-b: #f4efe6;
+  --card-shadow: 0 8px 30px rgba(24, 20, 14, 0.06);
+  --paper-shadow: 0 18px 42px rgba(24, 20, 14, 0.13), 0 2px 8px rgba(24, 20, 14, 0.05);
   --ease-optical: cubic-bezier(0.22, 1, 0.36, 1);
   color-scheme: light;
 }
 
 .dark {
-  /* Night Theme — Darkroom Loupe */
-  --bg-canvas: #111110;
-  --bg-surface: #181715;
-  --bg-mat: #211f1c;
-  --border-rule: #2b2925;
+  /* Night Theme — Obsidian Atelier */
+  --bg-canvas: #0b0b0a;
+  --bg-surface: #141311;
+  --bg-surface-elevated: #1b1916;
+  --bg-mat: #1e1c18;
+  --paper-frame: #f9f6f0;
+  --border-rule: rgba(255, 255, 255, 0.085);
 
-  --ink-primary: #efece6;
-  --ink-secondary: #b7b1a7;
-  --ink-muted: #857f76;
-  --ink-faint: #5d5851;
+  --ink-primary: #f5f1e8;
+  --ink-secondary: #c5bdb0;
+  --ink-muted: #91897c;
+  --ink-faint: #666055;
 
-  --action: #efece6;
-  --action-hover: #ffffff;
-  --action-fg: #141311;
+  --gold: #d4b47a;
+  --gold-soft: rgba(212, 180, 122, 0.14);
+  --gold-glow: rgba(212, 180, 122, 0.24);
 
-  --vermilion: #e06253;
-  --vermilion-soft: rgba(224, 98, 83, 0.13);
-  --ochre: #d99b3c;
-  --ochre-soft: rgba(217, 155, 60, 0.13);
-  --botanical: #5fa885;
-  --botanical-soft: rgba(95, 168, 133, 0.13);
-  --pressblue: #7f9ed4;
-  --pressblue-soft: rgba(127, 158, 212, 0.13);
+  --action: #d4b47a;
+  --action-hover: #e2c690;
+  --action-fg: #12110e;
 
-  --crop-mark: #6b665d;
-  --loupe-rim: #efece6;
-  --skeleton-a: #1d1c19;
-  --skeleton-b: #262421;
+  --vermilion: #ee6c5d;
+  --vermilion-soft: rgba(238, 108, 93, 0.14);
+  --ochre: #e3aa4d;
+  --ochre-soft: rgba(227, 170, 77, 0.14);
+  --botanical: #62ba92;
+  --botanical-soft: rgba(98, 186, 146, 0.14);
+  --pressblue: #88aae2;
+  --pressblue-soft: rgba(136, 170, 226, 0.14);
+
+  --crop-mark: #b0986e;
+  --loupe-rim: #171512;
+  --skeleton-a: #1c1a17;
+  --skeleton-b: #26231e;
+  --card-shadow: 0 12px 36px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --paper-shadow: 0 24px 58px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(212, 180, 122, 0.24), 0 0 64px rgba(212, 180, 122, 0.1);
   color-scheme: dark;
 }
 
@@ -78,12 +94,44 @@
   body {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    transition: background-color 140ms ease, color 140ms ease;
+    transition: background-color 160ms ease, color 160ms ease;
   }
 
   * {
     border-color: var(--border-rule);
   }
+}
+
+/* Studio-lit archival cream paper frame for packaging artwork PNGs */
+.paper-proof-frame {
+  background-color: var(--paper-frame);
+  box-shadow: var(--paper-shadow);
+}
+
+/* Drifting warm ambient studio spotlight behind Hero stage */
+@keyframes pg-ambient-drift {
+  0%, 100% {
+    transform: translate3d(-4%, -2%, 0) scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate3d(4%, 3%, 0) scale(1.08);
+    opacity: 1;
+  }
+}
+
+.studio-ambient-glow {
+  background:
+    radial-gradient(60% 55% at 68% 42%, var(--gold-glow), transparent 72%),
+    radial-gradient(45% 45% at 24% 68%, rgba(27, 67, 50, 0.14), transparent 70%);
+  animation: pg-ambient-drift 14s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.dark .studio-ambient-glow {
+  background:
+    radial-gradient(58% 54% at 70% 42%, rgba(212, 180, 122, 0.18), transparent 70%),
+    radial-gradient(48% 48% at 22% 72%, rgba(98, 186, 146, 0.11), transparent 72%);
 }
 
 /* Authentic print registration corner crop marks */
@@ -94,17 +142,17 @@
 .crop-marks::after {
   content: "";
   position: absolute;
-  inset: -6px;
+  inset: -8px;
   pointer-events: none;
   background:
-    linear-gradient(var(--crop-mark), var(--crop-mark)) left top / 10px 1px no-repeat,
-    linear-gradient(var(--crop-mark), var(--crop-mark)) left top / 1px 10px no-repeat,
-    linear-gradient(var(--crop-mark), var(--crop-mark)) right top / 10px 1px no-repeat,
-    linear-gradient(var(--crop-mark), var(--crop-mark)) right top / 1px 10px no-repeat,
-    linear-gradient(var(--crop-mark), var(--crop-mark)) left bottom / 10px 1px no-repeat,
-    linear-gradient(var(--crop-mark), var(--crop-mark)) left bottom / 1px 10px no-repeat,
-    linear-gradient(var(--crop-mark), var(--crop-mark)) right bottom / 10px 1px no-repeat,
-    linear-gradient(var(--crop-mark), var(--crop-mark)) right bottom / 1px 10px no-repeat;
+    linear-gradient(var(--crop-mark), var(--crop-mark)) left top / 12px 1px no-repeat,
+    linear-gradient(var(--crop-mark), var(--crop-mark)) left top / 1px 12px no-repeat,
+    linear-gradient(var(--crop-mark), var(--crop-mark)) right top / 12px 1px no-repeat,
+    linear-gradient(var(--crop-mark), var(--crop-mark)) right top / 1px 12px no-repeat,
+    linear-gradient(var(--crop-mark), var(--crop-mark)) left bottom / 12px 1px no-repeat,
+    linear-gradient(var(--crop-mark), var(--crop-mark)) left bottom / 1px 12px no-repeat,
+    linear-gradient(var(--crop-mark), var(--crop-mark)) right bottom / 12px 1px no-repeat,
+    linear-gradient(var(--crop-mark), var(--crop-mark)) right bottom / 1px 12px no-repeat;
 }
 
 @keyframes pg-sheet-load {
@@ -133,19 +181,34 @@
     transform: scale(1);
   }
   50% {
-    opacity: 0.35;
-    transform: scale(0.84);
+    opacity: 0.4;
+    transform: scale(0.82);
   }
 }
 
 .live-square-breathe {
-  animation: pg-live-breathe 2.4s ease-in-out infinite;
+  animation: pg-live-breathe 2.2s ease-in-out infinite;
+}
+
+@keyframes pg-radar-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+}
+
+.pin-radar-ring {
+  animation: pg-radar-pulse 1.8s var(--ease-optical) infinite;
 }
 
 @keyframes pg-ticker-in {
   0% {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(10px);
   }
   100% {
     opacity: 1;
@@ -154,7 +217,7 @@
 }
 
 .ticker-slide-in {
-  animation: pg-ticker-in 280ms var(--ease-optical) both;
+  animation: pg-ticker-in 320ms var(--ease-optical) both;
 }
 
 @keyframes pg-ticker-progress {
@@ -171,25 +234,37 @@
   animation: pg-ticker-progress 3000ms linear both;
 }
 
-@keyframes pg-sheet-enter {
+@keyframes pg-stop-progress {
   0% {
-    opacity: 0;
-    transform: translateX(6px);
+    transform: scaleX(0);
   }
   100% {
-    opacity: 1;
-    transform: translateX(0);
+    transform: scaleX(1);
   }
 }
 
-.proof-sheet-enter {
-  animation: pg-sheet-enter 220ms var(--ease-optical) both;
+.stop-progress-bar {
+  transform-origin: left center;
+  animation: pg-stop-progress 2200ms linear both;
+}
+
+@keyframes pg-pipeline-flow {
+  0% {
+    transform: translateX(-35%);
+  }
+  100% {
+    transform: translateX(350%);
+  }
+}
+
+.pipeline-flow-pulse {
+  animation: pg-pipeline-flow 3.4s linear infinite;
 }
 
 @keyframes pg-card-enter {
   0% {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(8px);
   }
   100% {
     opacity: 1;
@@ -198,7 +273,7 @@
 }
 
 .card-stagger-enter {
-  animation: pg-card-enter 200ms var(--ease-optical) both;
+  animation: pg-card-enter 260ms var(--ease-optical) both;
 }
 
 @keyframes pg-bar-draw {
@@ -212,13 +287,13 @@
 
 .bar-draw-in {
   transform-origin: left center;
-  animation: pg-bar-draw 560ms var(--ease-optical) both;
+  animation: pg-bar-draw 620ms var(--ease-optical) both;
 }
 
 @keyframes pg-bracket-tighten {
   0% {
-    transform: scale(1.08);
-    opacity: 0.4;
+    transform: scale(1.1);
+    opacity: 0.35;
   }
   100% {
     transform: scale(1);
@@ -227,7 +302,7 @@
 }
 
 .bracket-tighten {
-  animation: pg-bracket-tighten 240ms var(--ease-optical) both;
+  animation: pg-bracket-tighten 260ms var(--ease-optical) both;
 }
 
 @keyframes pg-modal-in {
@@ -242,10 +317,10 @@
 }
 
 .modal-enter {
-  animation: pg-modal-in 190ms var(--ease-optical) both;
+  animation: pg-modal-in 200ms var(--ease-optical) both;
 }
 
-/* Infinite continuous luxury editorial marquee */
+/* Bold luxury runway marquee */
 @keyframes pg-marquee {
   0% {
     transform: translate3d(0, 0, 0);
@@ -259,7 +334,7 @@
   display: flex;
   width: max-content;
   will-change: transform;
-  animation: pg-marquee 38s linear infinite;
+  animation: pg-marquee 32s linear infinite;
 }
 
 .marquee-wrap:hover .marquee-track {
@@ -269,7 +344,7 @@
 /* Masked editorial display heading slide-up reveal */
 @keyframes pg-mask-up {
   0% {
-    transform: translateY(105%);
+    transform: translateY(108%);
     opacity: 0;
   }
   100% {
@@ -280,15 +355,15 @@
 
 .mask-reveal-line {
   display: inline-block;
-  animation: pg-mask-up 640ms var(--ease-optical) both;
+  animation: pg-mask-up 680ms var(--ease-optical) both;
 }
 
 /* Editorial curtain + subtle scale settle on proof showcase swap */
 @keyframes pg-curtain-reveal {
   0% {
-    clip-path: inset(0 18% 0 0);
+    clip-path: inset(0 16% 0 0);
     transform: scale(1.045);
-    opacity: 0.72;
+    opacity: 0.78;
   }
   100% {
     clip-path: inset(0 0 0 0);
@@ -301,7 +376,7 @@
   animation: pg-curtain-reveal 520ms var(--ease-optical) both;
 }
 
-/* Live 6s filmstrip carousel progress rule */
+/* Live 7s filmstrip carousel progress rule */
 @keyframes pg-carousel-progress {
   0% {
     transform: scaleX(0);
@@ -313,10 +388,10 @@
 
 .carousel-progress-bar {
   transform-origin: left center;
-  animation: pg-carousel-progress 6000ms linear both;
+  animation: pg-carousel-progress 7000ms linear both;
 }
 
-/* Luxury editorial dual-text slide / curtain fill button */
+/* Luxury editorial dual-text slide button */
 .btn-editorial {
   position: relative;
   overflow: hidden;
@@ -343,11 +418,11 @@
   transform: translateY(-100%);
 }
 
-/* Contact sheet expanding bottom ink underline */
+/* Champagne expanding bottom underline on gallery cards */
 .card-ink-underline {
   transform: scaleX(0);
   transform-origin: left center;
-  transition: transform 380ms var(--ease-optical);
+  transition: transform 400ms var(--ease-optical);
 }
 .group:hover .card-ink-underline {
   transform: scaleX(1);
@@ -356,8 +431,8 @@
 /* Scroll-triggered section choreography */
 .reveal-section {
   opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 540ms var(--ease-optical), transform 540ms var(--ease-optical);
+  transform: translateY(20px);
+  transition: opacity 560ms var(--ease-optical), transform 560ms var(--ease-optical);
   will-change: opacity, transform;
 }
 .reveal-section.is-visible {
@@ -375,17 +450,17 @@
   inset: 10px;
   pointer-events: none;
   opacity: 0;
-  transform: scale(1.03);
-  transition: opacity 220ms var(--ease-optical), transform 260ms var(--ease-optical);
+  transform: scale(1.035);
+  transition: opacity 240ms var(--ease-optical), transform 280ms var(--ease-optical);
   background:
-    linear-gradient(var(--crop-mark), var(--crop-mark)) left top / 9px 1px no-repeat,
-    linear-gradient(var(--crop-mark), var(--crop-mark)) left top / 1px 9px no-repeat,
-    linear-gradient(var(--crop-mark), var(--crop-mark)) right top / 9px 1px no-repeat,
-    linear-gradient(var(--crop-mark), var(--crop-mark)) right top / 1px 9px no-repeat,
-    linear-gradient(var(--crop-mark), var(--crop-mark)) left bottom / 9px 1px no-repeat,
-    linear-gradient(var(--crop-mark), var(--crop-mark)) left bottom / 1px 9px no-repeat,
-    linear-gradient(var(--crop-mark), var(--crop-mark)) right bottom / 9px 1px no-repeat,
-    linear-gradient(var(--crop-mark), var(--crop-mark)) right bottom / 1px 9px no-repeat;
+    linear-gradient(var(--gold), var(--gold)) left top / 11px 1.5px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) left top / 1.5px 11px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) right top / 11px 1.5px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) right top / 1.5px 11px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) left bottom / 11px 1.5px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) left bottom / 1.5px 11px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) right bottom / 11px 1.5px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) right bottom / 1.5px 11px no-repeat;
 }
 .group:hover .proof-card-crops::after {
   opacity: 1;
@@ -394,10 +469,10 @@
 
 /* Editorial sibling dimming inside ruled ledgers */
 .ledger-group:hover > .ledger-row:not(:hover) {
-  opacity: 0.5;
+  opacity: 0.55;
 }
 .ledger-row {
-  transition: opacity 180ms var(--ease-optical), background-color 160ms ease;
+  transition: opacity 180ms var(--ease-optical), background-color 160ms ease, transform 200ms var(--ease-optical);
 }
 .ledger-row:hover .ledger-count {
   transform: translateX(2px);
@@ -407,11 +482,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .studio-ambient-glow,
   .skeleton-shimmer,
   .live-square-breathe,
+  .pin-radar-ring,
   .ticker-slide-in,
   .ticker-progress-bar,
-  .proof-sheet-enter,
+  .stop-progress-bar,
+  .pipeline-flow-pulse,
   .curtain-sheet-reveal,
   .mask-reveal-line,
   .marquee-track,
@@ -429,7 +507,7 @@
   }
 }
 
-/* Archival scrollbars */
+/* Atelier scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -438,11 +516,11 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(119, 114, 106, 0.3);
+  background: rgba(166, 131, 70, 0.35);
 }
 .dark ::-webkit-scrollbar-thumb {
-  background: rgba(183, 177, 167, 0.25);
+  background: rgba(212, 180, 122, 0.28);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(119, 114, 106, 0.5);
+  background: rgba(166, 131, 70, 0.55);
 }

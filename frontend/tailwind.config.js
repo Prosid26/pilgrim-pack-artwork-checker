@@ -11,8 +11,15 @@ module.exports = {
       colors: {
         canvas: "var(--bg-canvas)",
         surface: "var(--bg-surface)",
+        elevated: "var(--bg-surface-elevated)",
         mat: "var(--bg-mat)",
+        paper: "var(--paper-frame)",
         rule: "var(--border-rule)",
+        gold: {
+          DEFAULT: "var(--gold)",
+          soft: "var(--gold-soft)",
+          glow: "var(--gold-glow)",
+        },
         ink: {
           DEFAULT: "var(--ink-primary)",
           secondary: "var(--ink-secondary)",
@@ -45,6 +52,10 @@ module.exports = {
         serif: ["var(--font-serif)", "Georgia", "ui-serif", "serif"],
         sans: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
         mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "monospace"],
+      },
+      boxShadow: {
+        atelier: "var(--card-shadow)",
+        paper: "var(--paper-shadow)",
       },
     },
   },
