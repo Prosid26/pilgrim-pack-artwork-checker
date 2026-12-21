@@ -127,110 +127,122 @@
   animation: pg-sheet-load 1.4s ease-in-out infinite;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  @keyframes pg-live-breathe {
-    0%, 100% {
-      opacity: 1;
-      transform: scale(1);
-    }
-    50% {
-      opacity: 0.42;
-      transform: scale(0.88);
-    }
+@keyframes pg-live-breathe {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
   }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.84);
+  }
+}
 
-  .live-square-breathe {
-    animation: pg-live-breathe 2.8s ease-in-out infinite;
-  }
+.live-square-breathe {
+  animation: pg-live-breathe 2.4s ease-in-out infinite;
+}
 
-  @keyframes pg-ticker-in {
-    0% {
-      opacity: 0;
-      transform: translateY(8px);
-    }
-    100% {
-      opacity: 1;
-      transform: translateY(0);
-    }
+@keyframes pg-ticker-in {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
   }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 
-  .ticker-slide-in {
-    animation: pg-ticker-in 320ms var(--ease-optical) both;
-  }
+.ticker-slide-in {
+  animation: pg-ticker-in 280ms var(--ease-optical) both;
+}
 
-  @keyframes pg-sheet-enter {
-    0% {
-      opacity: 0;
-      transform: translateX(6px);
-    }
-    100% {
-      opacity: 1;
-      transform: translateX(0);
-    }
+@keyframes pg-ticker-progress {
+  0% {
+    transform: scaleX(0);
   }
+  100% {
+    transform: scaleX(1);
+  }
+}
 
-  .proof-sheet-enter {
-    animation: pg-sheet-enter 220ms var(--ease-optical) both;
-  }
+.ticker-progress-bar {
+  transform-origin: left center;
+  animation: pg-ticker-progress 3000ms linear both;
+}
 
-  @keyframes pg-card-enter {
-    0% {
-      opacity: 0;
-      transform: translateY(6px);
-    }
-    100% {
-      opacity: 1;
-      transform: translateY(0);
-    }
+@keyframes pg-sheet-enter {
+  0% {
+    opacity: 0;
+    transform: translateX(6px);
   }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
 
-  .card-stagger-enter {
-    animation: pg-card-enter 200ms var(--ease-optical) both;
-  }
+.proof-sheet-enter {
+  animation: pg-sheet-enter 220ms var(--ease-optical) both;
+}
 
-  @keyframes pg-bar-draw {
-    0% {
-      transform: scaleX(0);
-    }
-    100% {
-      transform: scaleX(1);
-    }
+@keyframes pg-card-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
   }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 
-  .bar-draw-in {
-    transform-origin: left center;
-    animation: pg-bar-draw 560ms var(--ease-optical) both;
-  }
+.card-stagger-enter {
+  animation: pg-card-enter 200ms var(--ease-optical) both;
+}
 
-  @keyframes pg-bracket-tighten {
-    0% {
-      transform: scale(1.08);
-      opacity: 0.4;
-    }
-    100% {
-      transform: scale(1);
-      opacity: 1;
-    }
+@keyframes pg-bar-draw {
+  0% {
+    transform: scaleX(0);
   }
+  100% {
+    transform: scaleX(1);
+  }
+}
 
-  .bracket-tighten {
-    animation: pg-bracket-tighten 240ms var(--ease-optical) both;
-  }
+.bar-draw-in {
+  transform-origin: left center;
+  animation: pg-bar-draw 560ms var(--ease-optical) both;
+}
 
-  @keyframes pg-modal-in {
-    0% {
-      opacity: 0;
-      transform: translateY(6px) scale(0.99);
-    }
-    100% {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
+@keyframes pg-bracket-tighten {
+  0% {
+    transform: scale(1.08);
+    opacity: 0.4;
   }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
 
-  .modal-enter {
-    animation: pg-modal-in 190ms var(--ease-optical) both;
+.bracket-tighten {
+  animation: pg-bracket-tighten 240ms var(--ease-optical) both;
+}
+
+@keyframes pg-modal-in {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.99);
   }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.modal-enter {
+  animation: pg-modal-in 190ms var(--ease-optical) both;
 }
 
 /* Contact sheet hover registration crop marks */
@@ -278,6 +290,7 @@
   .skeleton-shimmer,
   .live-square-breathe,
   .ticker-slide-in,
+  .ticker-progress-bar,
   .proof-sheet-enter,
   .card-stagger-enter,
   .bar-draw-in,

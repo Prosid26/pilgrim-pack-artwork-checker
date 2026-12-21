@@ -12,41 +12,45 @@ import {
 import { useArtworkDetail } from "@/lib/usePackGuardData";
 import type { ArtworkSummary } from "@/lib/types";
 
-const LOUPE_SIZE = 152;
+const LOUPE_SIZE = 160;
 const LOUPE_ZOOM = 2.2;
 
 interface InspectStop {
   id: string;
-  xPct: number; // 0..100
-  yPct: number; // 0..100
+  xPct: number;
+  yPct: number;
+  bbox: [number, number, number, number] | null;
   label: string;
   detail: string;
   tone: "vermilion" | "ochre" | "botanical";
 }
 
-const CLEAN_STOPS: InspectStop[] = [
+const DEFAULT_STOPS: InspectStop[] = [
   {
-    id: "clean-title",
+    id: "zone-title",
     xPct: 24,
     yPct: 27,
-    label: "PRODUCT NAME",
-    detail: "Exact match against catalog",
+    bbox: [228, 52, 320, 430],
+    label: "PRODUCT TITLE",
+    detail: "Front panel master check",
     tone: "botanical",
   },
   {
-    id: "clean-ingredients",
+    id: "zone-ingredients",
     xPct: 72,
     yPct: 19,
+    bbox: [174, 544, 212, 912],
     label: "INGREDIENTS",
-    detail: "Full INCI sequence verified",
+    detail: "Full INCI sequence check",
     tone: "botanical",
   },
   {
-    id: "clean-decl",
+    id: "zone-decl",
     xPct: 68,
     yPct: 37,
+    bbox: [309, 546, 441, 941],
     label: "MRP & NET QTY",
-    detail: "Declarations & type size OK",
+    detail: "Declaration & legibility check",
     tone: "botanical",
   },
 ];
@@ -89,7 +93,6 @@ export function PressProofDesk({
   const [stopIdx, setStopIdx] = useState(0);
   const [tapZoomed, setTapZoomed] = useState(false);
   const [sheetSize, setSheetSize] = useState({ w: 0, h: 0 });
-  const [reducedMotion, setReducedMotion] = useState(false);
 
   const lensRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -98,20 +101,8 @@ export function PressProofDesk({
   const activeArtwork =
     filmstrip.find((a) => a.code === selectedCode) || filmstrip[0] || null;
 
-  // Fetch real defect bboxes for the spotlighted proof (cached via SWR)
   const { data: activeDetail } = useArtworkDetail(activeArtwork?.id ?? null);
 
-  // Respect prefers-reduced-motion
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReducedMotion(mq.matches);
-    const handler = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
-    mq.addEventListener("change", handler);
-    return () => mq.removeEventListener("change", handler);
-  }, []);
-
-  // Measure sheet dimensions for accurate auto-glide positioning
   useEffect(() => {
     const el = sheetRef.current;
     if (!el) return;
@@ -127,61 +118,68 @@ export function PressProofDesk({
     return () => ro.disconnect();
   }, [activeArtwork?.id]);
 
-  // Build real inspection stops from active artwork findings
   const inspectStops = useMemo<InspectStop[]>(() => {
     const versions = activeDetail?.versions || [];
     const latest = versions[versions.length - 1];
     const findings = latest?.check_findings || [];
-    if (findings.length === 0) return CLEAN_STOPS;
+    if (findings.length === 0) return DEFAULT_STOPS;
 
     const real: InspectStop[] = [];
     findings.forEach((f, idx) => {
       if (!f.bbox || f.bbox.length !== 4) return;
       const [ymin, xmin, ymax, xmax] = f.bbox;
-      const cx = (xmin + xmax) / 20; // 0..100
+      const cx = (xmin + xmax) / 20;
       const cy = (ymin + ymax) / 20;
-      const shortVal = f.found && f.found !== "(missing)" ? `“${f.found}”` : f.rule_id;
+      const shortVal =
+        f.found && f.found !== "(missing)" ? `“${f.found}”` : f.rule_id;
       real.push({
         id: `${f.error_type}-${idx}`,
         xPct: Math.max(12, Math.min(88, cx)),
         yPct: Math.max(12, Math.min(88, cy)),
+        bbox: f.bbox,
         label: (f.location || f.error_type).toUpperCase(),
         detail: shortVal,
         tone: f.severity === "CRITICAL" ? "vermilion" : "ochre",
       });
     });
-    return real.length > 0 ? real : CLEAN_STOPS;
+    return real.length > 0 ? real : DEFAULT_STOPS;
   }, [activeDetail]);
 
-  // Reset stop index on SKU switch
   useEffect(() => {
     setStopIdx(0);
   }, [activeArtwork?.id]);
 
-  // Autonomous defect-inspection glide interval (pauses 2.2s per stop)
   const autoRunning =
-    loupeEnabled && autoInspect && !pointerActive && !tapZoomed && !reducedMotion;
+    loupeEnabled && autoInspect && !pointerActive && !tapZoomed;
 
+  // Responsive 2.0s cadence so motion is unmistakably alive on open
   useEffect(() => {
     if (!autoRunning || inspectStops.length <= 1) return;
     const id = window.setInterval(() => {
       setStopIdx((i) => (i + 1) % inspectStops.length);
-    }, 2900); // ~700-900ms glide + ~2.1s pause
+    }, 2000);
     return () => window.clearInterval(id);
   }, [autoRunning, inspectStops.length]);
 
-  const currentStop = inspectStops[stopIdx % inspectStops.length] || CLEAN_STOPS[0];
+  const currentStop =
+    inspectStops[stopIdx % inspectStops.length] || DEFAULT_STOPS[0];
 
   const applyLensCoords = useCallback(
     (x: number, y: number, w: number, h: number, smooth: boolean) => {
       const lens = lensRef.current;
       if (!lens || w <= 0 || h <= 0) return;
-      const tx = x - LOUPE_SIZE / 2;
-      const ty = y - LOUPE_SIZE / 2;
+
+      // Clamp lens center inside proof sheet bounds on auto-glide so bezel never clips
+      const pad = smooth ? Math.min(LOUPE_SIZE * 0.36, 56) : 0;
+      const cx = Math.max(pad, Math.min(w - pad, x));
+      const cy = Math.max(pad, Math.min(h - pad, y));
+
+      const tx = cx - LOUPE_SIZE / 2;
+      const ty = cy - LOUPE_SIZE / 2;
       const bgX = -(x * LOUPE_ZOOM - LOUPE_SIZE / 2);
       const bgY = -(y * LOUPE_ZOOM - LOUPE_SIZE / 2);
       lens.style.transition = smooth
-        ? "transform 900ms cubic-bezier(0.22, 1, 0.36, 1), background-position 900ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease"
+        ? "transform 780ms cubic-bezier(0.22, 1, 0.36, 1), background-position 780ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease"
         : "opacity 120ms ease";
       lens.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
       lens.style.backgroundSize = `${w * LOUPE_ZOOM}px ${h * LOUPE_ZOOM}px`;
@@ -190,7 +188,6 @@ export function PressProofDesk({
     []
   );
 
-  // Move lens to active stop when auto-gliding
   useEffect(() => {
     if (!autoRunning || sheetSize.w <= 0 || sheetSize.h <= 0) return;
     const x = (currentStop.xPct / 100) * sheetSize.w;
@@ -218,9 +215,7 @@ export function PressProofDesk({
     const x = e.clientX - r.left;
     const y = e.clientY - r.top;
 
-    if (x < 0 || y < 0 || x > r.width || y > r.height) {
-      return;
-    }
+    if (x < 0 || y < 0 || x > r.width || y > r.height) return;
 
     if (!pointerActive) setPointerActive(true);
     applyLensCoords(x, y, r.width, r.height, false);
@@ -232,7 +227,6 @@ export function PressProofDesk({
       setPointerActive(false);
       return;
     }
-    // Resume auto-glide calmly 2.5s after pointer leaves
     resumeTimerRef.current = window.setTimeout(() => {
       setPointerActive(false);
     }, 2500);
@@ -359,8 +353,8 @@ export function PressProofDesk({
           </div>
         </div>
 
-        {/* Stone Cutting-Mat Surface */}
-        <div className="rounded-[2px] border border-rule bg-mat p-4 sm:p-6">
+        {/* Stone Cutting-Mat Surface (overflow-hidden keeps 0px page overflow) */}
+        <div className="overflow-hidden rounded-[2px] border border-rule bg-mat p-4 sm:p-7">
           <div className="crop-marks mx-auto max-w-[660px] bg-surface">
             <div
               ref={sheetRef}
@@ -372,42 +366,69 @@ export function PressProofDesk({
                   setTapZoomed((z) => !z);
                 }
               }}
-              className={`relative overflow-hidden border border-rule bg-surface ${
+              className={`relative border border-rule bg-surface ${
                 loupeEnabled
                   ? "cursor-zoom-in lg:cursor-none"
                   : "cursor-default"
               }`}
             >
-              {activeArtwork ? (
-                <img
-                  key={activeArtwork.id}
-                  src={resolveAssetUrl(activeArtwork.thumbnail_url)}
-                  alt={`${activeArtwork.code} ${activeArtwork.product_name} proof sheet`}
-                  draggable={false}
-                  className={`proof-sheet-enter block h-auto w-full select-none transition-transform duration-200 ${
-                    tapZoomed ? "scale-[1.75] cursor-zoom-out" : "scale-100"
-                  }`}
+              <div className="overflow-hidden">
+                {activeArtwork ? (
+                  <img
+                    key={activeArtwork.id}
+                    src={resolveAssetUrl(activeArtwork.thumbnail_url)}
+                    alt={`${activeArtwork.code} ${activeArtwork.product_name} proof sheet`}
+                    draggable={false}
+                    className={`proof-sheet-enter block h-auto w-full select-none transition-transform duration-200 ${
+                      tapZoomed ? "scale-[1.75] cursor-zoom-out" : "scale-100"
+                    }`}
+                  />
+                ) : (
+                  <div className="skeleton-shimmer aspect-[1204/956] w-full" />
+                )}
+              </div>
+
+              {/* Active Dashed Target Frame on Inspected Zone */}
+              {activeArtwork && autoRunning && currentStop.bbox && (
+                <div
+                  key={`target-${currentStop.id}`}
+                  aria-hidden="true"
+                  data-target-frame="true"
+                  className="pointer-events-none absolute border border-dashed transition-all duration-500"
+                  style={{
+                    top: `${currentStop.bbox[0] / 10}%`,
+                    left: `${currentStop.bbox[1] / 10}%`,
+                    width: `${Math.max((currentStop.bbox[3] - currentStop.bbox[1]) / 10, 4)}%`,
+                    height: `${Math.max((currentStop.bbox[2] - currentStop.bbox[0]) / 10, 2.5)}%`,
+                    borderColor: readoutToneColor,
+                    backgroundColor:
+                      currentStop.tone === "botanical"
+                        ? "rgba(35, 97, 70, 0.08)"
+                        : currentStop.tone === "ochre"
+                        ? "rgba(154, 99, 16, 0.1)"
+                        : "rgba(184, 50, 39, 0.1)",
+                  }}
                 />
-              ) : (
-                <div className="skeleton-shimmer aspect-[1204/956] w-full" />
               )}
 
-              {/* 2.2x Linen-Tester Optical Print Loupe (auto-glide + 1:1 pointer handover) */}
+              {/* Crisp Double-Ring Brass/Ink Optical Print Loupe (2.2x) */}
               {activeArtwork && loupeEnabled && (
                 <div
                   ref={lensRef}
                   aria-hidden="true"
-                  className={`pointer-events-none absolute left-0 top-0 rounded-full border-2 ${
+                  data-optical-loupe="true"
+                  className={`pointer-events-none absolute left-0 top-0 z-20 rounded-full ${
                     showLens ? "opacity-100" : "opacity-0"
                   }`}
                   style={{
                     width: `${LOUPE_SIZE}px`,
                     height: `${LOUPE_SIZE}px`,
-                    borderColor: "var(--loupe-rim)",
+                    border: "2.5px solid var(--loupe-rim)",
                     backgroundColor: "var(--bg-surface)",
                     backgroundImage: `url(${resolveAssetUrl(activeArtwork.thumbnail_url)})`,
                     backgroundRepeat: "no-repeat",
-                    boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.4)",
+                    boxShadow:
+                      "0 0 0 3px #b08d57, inset 0 0 0 1px rgba(25,24,22,0.22), 0 12px 28px rgba(0,0,0,0.22)",
                     willChange: "transform, background-position",
                   }}
                 >
@@ -415,16 +436,16 @@ export function PressProofDesk({
                   {!pointerActive && (
                     <>
                       <span
-                        className="absolute left-1/2 top-1/2 h-px w-6 -translate-x-1/2 -translate-y-1/2 opacity-65"
+                        className="absolute left-1/2 top-1/2 h-px w-8 -translate-x-1/2 -translate-y-1/2"
                         style={{ backgroundColor: readoutToneColor }}
                       />
                       <span
-                        className="absolute left-1/2 top-1/2 h-6 w-px -translate-x-1/2 -translate-y-1/2 opacity-65"
+                        className="absolute left-1/2 top-1/2 h-8 w-px -translate-x-1/2 -translate-y-1/2"
                         style={{ backgroundColor: readoutToneColor }}
                       />
                     </>
                   )}
-                  <div className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-[2px] bg-ink/85 px-1.5 py-0.5 font-mono text-[9px] text-surface">
+                  <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 rounded-[1px] bg-ink px-1.5 py-0.5 font-mono text-[9px] font-medium text-surface">
                     2.2×
                   </div>
                 </div>
@@ -437,15 +458,17 @@ export function PressProofDesk({
             {loupeEnabled && autoRunning ? (
               <div
                 key={currentStop.id}
+                data-loupe-readout="true"
                 className="ticker-slide-in flex min-w-0 items-center gap-2"
               >
                 <span
-                  className="h-[5px] w-[5px] shrink-0"
+                  className="h-[6px] w-[6px] shrink-0"
                   style={{ backgroundColor: readoutToneColor }}
                 />
-                <span className="truncate">
-                  <strong className="font-medium text-ink">
-                    INSPECTING {String((stopIdx % inspectStops.length) + 1).padStart(2, "0")}/
+                <span className="truncate text-ink">
+                  <strong>
+                    INSPECTING{" "}
+                    {String((stopIdx % inspectStops.length) + 1).padStart(2, "0")}/
                     {String(inspectStops.length).padStart(2, "0")}
                   </strong>{" "}
                   · {currentStop.label} · {currentStop.detail}
@@ -459,7 +482,7 @@ export function PressProofDesk({
               </span>
             )}
             <span className="hidden shrink-0 sm:inline">
-              {loupeEnabled ? "2.2× optical lens" : "Loupe off"}
+              {loupeEnabled ? "Brass linen-tester · 2.2×" : "Loupe off"}
             </span>
           </div>
         </div>
@@ -515,7 +538,6 @@ export function PressProofDesk({
 
       {/* Right: Living Preflight & Sign-Off Ledger */}
       <div className="flex min-w-0 flex-col justify-between divide-y divide-rule py-6 lg:col-span-5 lg:pl-8">
-        {/* Section 1: Animated Batch Readiness Bar */}
         <div className="pb-6">
           <div className="flex items-baseline justify-between gap-2">
             <h2 className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink-muted">
@@ -590,7 +612,6 @@ export function PressProofDesk({
           </div>
         </div>
 
-        {/* Section 2: 5-Gate Sign-Off Ledger with Focus Dimming */}
         <div className="py-6">
           <div className="mb-2 flex items-baseline justify-between gap-2">
             <h2 className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink-muted">
@@ -655,7 +676,6 @@ export function PressProofDesk({
           </div>
         </div>
 
-        {/* Section 3: Findings by Rule Group with Focus Dimming */}
         <div className="pt-6">
           <div className="mb-2 flex items-baseline justify-between gap-2">
             <h2 className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink-muted">
