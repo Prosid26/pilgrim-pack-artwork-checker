@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import useSWR from "swr";
 import {
   ArrowLeft,
   ShieldCheck,
@@ -11,58 +10,49 @@ import {
   FileSearch,
   GitPullRequest,
   History,
-  User,
+  Database,
+  Download,
+  Columns2,
 } from "lucide-react";
-import { fetcher } from "@/lib/api";
-import { formatTimestamp } from "@/lib/format";
-import type {
-  ArtworkDetail,
-  AuditVerifyResult,
-  BootstrapPayload,
-} from "@/lib/types";
+import { API_BASE_URL } from "@/lib/api";
+import {
+  useArtworkDetail,
+  usePackGuardBootstrap,
+} from "@/lib/usePackGuardData";
+import type { AuditVerifyResult } from "@/lib/types";
 import { useActiveUser } from "@/components/UserContext";
 import { Navbar } from "@/components/Navbar";
 import { AutoCheckBadge, WorkflowBadge } from "@/components/StatusBadge";
 import { ArtworkViewer } from "@/components/ArtworkViewer";
 import { CheckReportTab } from "@/components/CheckReportTab";
 import { WorkflowTab } from "@/components/WorkflowTab";
+import { ExtractedDataTab } from "@/components/ExtractedDataTab";
 import { AuditLogTab } from "@/components/AuditLogTab";
 import { AuditVerifyModal } from "@/components/AuditVerifyModal";
 import { UploadModal } from "@/components/UploadModal";
 
-type WorkspaceTab = "report" | "workflow" | "audit";
+type InspectorTab = "checks" | "approvals" | "extracted" | "audit";
 
-export default function ArtworkInspectorPage() {
+export default function ArtworkProofingPage() {
   const params = useParams<{ id: string }>();
   const artworkId = Number(params?.id);
-  const { setUsers } = useActiveUser();
+  const { activeUser, setUsers } = useActiveUser();
 
-  const { data: bootstrap, mutate: mutateBootstrap } = useSWR<BootstrapPayload>(
-    "/api/bootstrap",
-    fetcher
-  );
+  const { data: bootstrap, mutate: mutateBootstrap } = usePackGuardBootstrap();
   const {
     data: artwork,
     error,
     isLoading,
     mutate: mutateArtwork,
-  } = useSWR<ArtworkDetail>(
-    artworkId ? `/api/artworks/${artworkId}` : null,
-    fetcher
-  );
+  } = useArtworkDetail(artworkId || null);
 
-  const [selectedVersionNum, setSelectedVersionNum] = useState<number | null>(
-    null
-  );
-  const [activeTab, setActiveTab] = useState<WorkspaceTab>("report");
-  const [selectedFindingIdx, setSelectedFindingIdx] = useState<number | null>(
-    null
-  );
+  const [selectedVersionNum, setSelectedVersionNum] = useState<number | null>(null);
+  const [activeTab, setActiveTab] = useState<InspectorTab>("checks");
+  const [selectedFindingIdx, setSelectedFindingIdx] = useState<number | null>(null);
+  const [compareOpen, setCompareOpen] = useState(false);
   const [auditModalOpen, setAuditModalOpen] = useState(false);
   const [uploadModalOpen, setUploadModalOpen] = useState(false);
-  const [auditOverride, setAuditOverride] = useState<AuditVerifyResult | null>(
-    null
-  );
+  const [auditOverride, setAuditOverride] = useState<AuditVerifyResult | null>(null);
 
   useEffect(() => {
     if (bootstrap?.users) setUsers(bootstrap.users);
@@ -81,7 +71,21 @@ export default function ArtworkInspectorPage() {
 
   useEffect(() => {
     setSelectedFindingIdx(null);
-  }, [activeVersion?.id]);
+    if (!previousVersion) setCompareOpen(false);
+  }, [activeVersion?.id, previousVersion]);
+
+  const matchedMaster = useMemo(() => {
+    const code = activeVersion?.matched_product_code || artwork?.product_code;
+    if (!code) return null;
+    return (
+      bootstrap?.products?.find((p) => p.product_code === code) || null
+    );
+  }, [activeVersion?.matched_product_code, artwork?.product_code, bootstrap?.products]);
+
+  const canUploadNew =
+    !activeUser ||
+    activeUser.role === "DESIGNER" ||
+    activeUser.role === "DESIGN_LEAD";
 
   const refreshAll = () => {
     mutateArtwork();
@@ -89,208 +93,261 @@ export default function ArtworkInspectorPage() {
     setAuditOverride(null);
   };
 
+  const auditStatus =
+    auditOverride || bootstrap?.audit_summary || bootstrap?.audit_status || null;
+
   return (
-    <div className="min-h-screen bg-alabaster">
+    <div className="min-h-screen overflow-x-clip bg-canvas">
       <Navbar
-        auditStatus={auditOverride || bootstrap?.audit_status || null}
+        auditStatus={auditStatus}
         onOpenAuditModal={() => setAuditModalOpen(true)}
         onOpenUploadModal={() => setUploadModalOpen(true)}
       />
 
-      <main className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 space-y-5">
-        {/* Back Breadcrumb + Header */}
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
+      {/* Sticky Workspace Header */}
+      <div className="sticky top-[57px] z-20 border-b border-hairline bg-surface/95 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2.5 px-3 py-2.5 sm:px-5 lg:px-6">
+          <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-2.5">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 hover:text-pilgrim"
+              className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-hairline bg-surface px-2.5 text-xs font-medium text-secondary hover:bg-subtle hover:text-primary"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              Back to Artwork Queue
+              <span className="hidden sm:inline">Queue</span>
             </Link>
+
             {artwork && (
-              <div className="mt-2 flex flex-wrap items-center gap-3">
-                <h1 className="font-serif text-2xl sm:text-3xl font-semibold tracking-tight text-ink">
-                  {artwork.code} · {artwork.product_name}
+              <>
+                <span className="rounded-md bg-subtle px-2 py-0.5 font-mono text-xs font-bold text-primary">
+                  {artwork.code}
+                </span>
+                <h1 className="min-w-0 truncate text-sm font-semibold text-primary sm:text-base">
+                  {artwork.product_name}
                 </h1>
-                {artwork.product_code && (
-                  <span className="rounded-md bg-zinc-200/70 px-2 py-0.5 font-mono text-xs font-semibold text-zinc-700">
-                    SKU {artwork.product_code}
-                  </span>
-                )}
+              </>
+            )}
+
+            {/* Version Pills */}
+            {versions.length > 0 && (
+              <div className="flex items-center gap-1 overflow-x-auto">
+                {versions.map((v) => {
+                  const selected = activeVersion?.id === v.id;
+                  const isFinal = v.workflow_status === "READY_TO_PRINT";
+                  return (
+                    <button
+                      key={v.id}
+                      type="button"
+                      onClick={() => setSelectedVersionNum(v.version_number)}
+                      className={`inline-flex min-h-[32px] shrink-0 items-center gap-1.5 rounded-lg border px-2 font-mono text-[11px] font-semibold transition-colors ${
+                        selected
+                          ? "border-accent bg-accent-soft text-accent"
+                          : "border-hairline bg-surface text-muted hover:text-primary"
+                      }`}
+                    >
+                      <span>v{v.version_number}</span>
+                      {isFinal && <ShieldCheck className="h-3 w-3" />}
+                    </button>
+                  );
+                })}
               </div>
+            )}
+
+            {activeVersion && (
+              <WorkflowBadge
+                status={activeVersion.workflow_status}
+                labelOverride={
+                  activeVersion.workflow_status === "READY_TO_PRINT"
+                    ? "FINAL / READY TO PRINT"
+                    : undefined
+                }
+              />
             )}
           </div>
 
-          {artwork && (
-            <button
-              type="button"
-              onClick={() => setUploadModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-pilgrim/30 bg-pilgrim-soft px-3.5 py-2 text-xs font-semibold text-pilgrim transition-colors hover:bg-pilgrim hover:text-white"
-            >
-              <Upload className="h-3.5 w-3.5" />
-              Upload New Version (v{versions.length + 1})
-            </button>
-          )}
-        </div>
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            {previousVersion && (
+              <button
+                type="button"
+                onClick={() => setCompareOpen((o) => !o)}
+                className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors ${
+                  compareOpen
+                    ? "border-accent bg-accent text-accent-fg"
+                    : "border-hairline bg-surface text-primary hover:bg-subtle"
+                }`}
+              >
+                <Columns2 className="h-3.5 w-3.5" />
+                <span>Compare vs v{previousVersion.version_number}</span>
+              </button>
+            )}
 
+            {artwork && activeVersion && (
+              <a
+                href={`${API_BASE_URL}/api/artworks/${artwork.id}/export-csv?version_id=${activeVersion.id}`}
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-hairline bg-surface px-2.5 text-xs font-medium text-primary hover:bg-subtle"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Export CSV</span>
+              </a>
+            )}
+
+            {artwork && canUploadNew && (
+              <button
+                type="button"
+                onClick={() => setUploadModalOpen(true)}
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-accent px-3 text-xs font-semibold text-accent-fg hover:bg-accent-hover"
+              >
+                <Upload className="h-3.5 w-3.5" />
+                <span>Upload v{versions.length + 1}</span>
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <main className="mx-auto max-w-[1440px] px-3 py-4 sm:px-5 lg:px-6">
         {error ? (
-          <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-800">
+          <div
+            className="rounded-2xl border p-6 text-sm"
+            style={{
+              backgroundColor: "var(--danger-soft)",
+              borderColor: "var(--danger)",
+              color: "var(--danger)",
+            }}
+          >
             Failed to load artwork: {error.message}
           </div>
         ) : isLoading || !artwork || !activeVersion ? (
-          <div className="rounded-2xl border border-zinc-200 bg-white p-12 text-center text-sm text-zinc-500">
-            Loading artwork inspector…
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+            <div className="skeleton-shimmer h-[460px] rounded-2xl lg:col-span-7" />
+            <div className="skeleton-shimmer h-[460px] rounded-2xl lg:col-span-5" />
           </div>
         ) : (
-          <>
-            {/* Version Selector Strip */}
-            <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-zinc-200 bg-white p-2.5 shadow-sm">
-              <span className="px-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
-                Versions
-              </span>
-              {versions.map((v) => {
-                const isSelected = v.id === activeVersion.id;
-                const isFinal = v.workflow_status === "READY_TO_PRINT";
-                return (
-                  <button
-                    key={v.id}
-                    type="button"
-                    onClick={() => setSelectedVersionNum(v.version_number)}
-                    className={`flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs transition-all ${
-                      isSelected
-                        ? "border-pilgrim bg-pilgrim-soft/70 text-ink shadow-sm ring-1 ring-pilgrim/20"
-                        : "border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50"
-                    }`}
-                  >
-                    <span className="font-mono font-bold">
-                      v{v.version_number}
-                    </span>
-                    {isFinal ? (
-                      <span className="inline-flex items-center gap-1 rounded bg-pilgrim px-1.5 py-0.5 text-[10px] font-semibold text-white">
-                        <ShieldCheck className="h-3 w-3" />
-                        FINAL / READY TO PRINT
-                      </span>
-                    ) : (
-                      <WorkflowBadge status={v.workflow_status} />
-                    )}
-                    <AutoCheckBadge
-                      status={v.auto_check_status}
-                      issueCount={v.check_findings.length}
-                    />
-                  </button>
-                );
-              })}
+          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
+            {/* Left Proofing Canvas */}
+            <div className="min-w-0 lg:col-span-7">
+              <ArtworkViewer
+                version={activeVersion}
+                previousVersion={previousVersion}
+                compareOpen={compareOpen}
+                selectedFindingIdx={selectedFindingIdx}
+                onSelectFinding={(idx) => {
+                  setSelectedFindingIdx(idx);
+                  if (idx !== null) setActiveTab("checks");
+                }}
+              />
+            </div>
 
-              <div className="ml-auto hidden items-center gap-2 px-2 text-[11px] text-zinc-500 lg:flex">
-                <User className="h-3.5 w-3.5" />
-                <span>
-                  Uploaded by{" "}
-                  <strong className="text-zinc-700">
-                    {activeVersion.uploader_name}
-                  </strong>{" "}
-                  · {formatTimestamp(activeVersion.created_at)}
+            {/* Right Tabbed Inspector */}
+            <div className="min-w-0 space-y-3 lg:col-span-5 lg:max-h-[calc(100vh-148px)] lg:overflow-y-auto lg:pr-1">
+              {/* Inspector Meta Strip */}
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-hairline bg-surface px-3.5 py-2.5 text-xs">
+                <div className="flex min-w-0 items-center gap-2">
+                  <span className="font-mono font-semibold text-primary">
+                    v{activeVersion.version_number}
+                  </span>
+                  <AutoCheckBadge
+                    status={activeVersion.auto_check_status}
+                    issueCount={activeVersion.check_findings.length}
+                  />
+                </div>
+                <span className="truncate text-[11px] text-muted">
+                  by <strong className="text-secondary">{activeVersion.uploader_name}</strong>
                 </span>
               </div>
-            </div>
 
-            {/* Split Workspace */}
-            <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 items-start">
-              {/* Left Column — Interactive Artwork Viewer */}
-              <div className="lg:col-span-7">
-                <ArtworkViewer
+              {/* Sticky Inspector Tabs */}
+              <div className="sticky top-[112px] z-10 grid grid-cols-4 gap-1 rounded-xl border border-hairline bg-surface p-1 shadow-card lg:top-0">
+                {(
+                  [
+                    {
+                      id: "checks",
+                      label: "Checks",
+                      icon: FileSearch,
+                      count: activeVersion.check_findings.length,
+                    },
+                    {
+                      id: "approvals",
+                      label: "Approvals",
+                      icon: GitPullRequest,
+                      count: null,
+                    },
+                    {
+                      id: "extracted",
+                      label: "Data",
+                      icon: Database,
+                      count: null,
+                    },
+                    {
+                      id: "audit",
+                      label: "Audit",
+                      icon: History,
+                      count: artwork.audit_logs.length,
+                    },
+                  ] as const
+                ).map((tab) => {
+                  const Icon = tab.icon;
+                  const active = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setActiveTab(tab.id)}
+                      className={`inline-flex min-h-[38px] min-w-0 items-center justify-center gap-1 rounded-lg px-1.5 text-[11px] font-medium transition-colors ${
+                        active
+                          ? "bg-accent text-accent-fg shadow-card"
+                          : "text-muted hover:bg-subtle hover:text-primary"
+                      }`}
+                    >
+                      <Icon className="h-3.5 w-3.5 shrink-0" />
+                      <span className="truncate">{tab.label}</span>
+                      {tab.count != null && (
+                        <span
+                          className={`hidden rounded-full px-1.5 py-0.5 font-mono text-[9px] font-semibold tabular-nums sm:inline ${
+                            active
+                              ? "bg-black/15 text-accent-fg"
+                              : "bg-subtle text-muted"
+                          }`}
+                        >
+                          {tab.count}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {activeTab === "checks" && (
+                <CheckReportTab
+                  artworkId={artwork.id}
                   version={activeVersion}
-                  previousVersion={previousVersion}
                   selectedFindingIdx={selectedFindingIdx}
-                  onSelectFinding={(idx) => {
-                    setSelectedFindingIdx(idx);
-                    if (idx !== null) setActiveTab("report");
-                  }}
+                  onSelectFinding={setSelectedFindingIdx}
                 />
-              </div>
+              )}
 
-              {/* Right Column — Tabbed Workspace */}
-              <div className="lg:col-span-5 space-y-4">
-                <div className="grid grid-cols-3 gap-1 rounded-xl border border-zinc-200 bg-white p-1 shadow-sm">
-                  {(
-                    [
-                      {
-                        id: "report",
-                        label: "Check Report",
-                        icon: FileSearch,
-                        badge: activeVersion.check_findings.length,
-                      },
-                      {
-                        id: "workflow",
-                        label: "Workflow",
-                        icon: GitPullRequest,
-                        badge: null,
-                      },
-                      {
-                        id: "audit",
-                        label: "Audit Log",
-                        icon: History,
-                        badge: artwork.audit_logs.length,
-                      },
-                    ] as const
-                  ).map((tab) => {
-                    const Icon = tab.icon;
-                    const active = activeTab === tab.id;
-                    return (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        onClick={() => setActiveTab(tab.id)}
-                        className={`flex items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-medium transition-colors ${
-                          active
-                            ? "bg-pilgrim text-white shadow-sm"
-                            : "text-zinc-600 hover:bg-zinc-100 hover:text-ink"
-                        }`}
-                      >
-                        <Icon className="h-3.5 w-3.5 shrink-0" />
-                        <span className="truncate">{tab.label}</span>
-                        {tab.badge != null && (
-                          <span
-                            className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold tabular-nums ${
-                              active
-                                ? "bg-white/20 text-white"
-                                : "bg-zinc-100 text-zinc-600"
-                            }`}
-                          >
-                            {tab.badge}
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
+              {activeTab === "approvals" && (
+                <WorkflowTab version={activeVersion} onMutated={refreshAll} />
+              )}
 
-                {activeTab === "report" && (
-                  <CheckReportTab
-                    artworkId={artwork.id}
-                    version={activeVersion}
-                    selectedFindingIdx={selectedFindingIdx}
-                    onSelectFinding={setSelectedFindingIdx}
-                  />
-                )}
+              {activeTab === "extracted" && (
+                <ExtractedDataTab
+                  version={activeVersion}
+                  master={matchedMaster}
+                />
+              )}
 
-                {activeTab === "workflow" && (
-                  <WorkflowTab version={activeVersion} onMutated={refreshAll} />
-                )}
-
-                {activeTab === "audit" && (
-                  <AuditLogTab logs={artwork.audit_logs} />
-                )}
-              </div>
+              {activeTab === "audit" && (
+                <AuditLogTab logs={artwork.audit_logs} />
+              )}
             </div>
-          </>
+          </div>
         )}
       </main>
 
       <AuditVerifyModal
         open={auditModalOpen}
         onClose={() => setAuditModalOpen(false)}
-        initialStatus={auditOverride || bootstrap?.audit_status || null}
+        initialStatus={auditStatus}
         onVerified={(res) => setAuditOverride(res)}
       />
 

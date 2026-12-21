@@ -97,6 +97,9 @@ export interface ArtworkSummary {
   thumbnail_url: string;
   auto_check_status: string;
   issue_count: number;
+  critical_count?: number;
+  finding_error_types?: string[];
+  finding_rule_ids?: string[];
   workflow_status: string;
   current_step: number;
   waiting_on_role: string | null;
@@ -148,5 +151,6 @@ export interface BootstrapPayload {
   artworks: ArtworkSummary[];
   stats: DashboardStats;
   audit_status: AuditVerifyResult;
+  audit_summary?: AuditVerifyResult;
   products: ProductMaster[];
 }

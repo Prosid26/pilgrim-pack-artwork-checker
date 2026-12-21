@@ -82,6 +82,9 @@ class ArtworkSummaryOut(BaseModel):
     thumbnail_url: str
     auto_check_status: str
     issue_count: int
+    critical_count: int = 0
+    finding_error_types: List[str] = Field(default_factory=list)
+    finding_rule_ids: List[str] = Field(default_factory=list)
     workflow_status: str
     current_step: int
     waiting_on_role: Optional[str]

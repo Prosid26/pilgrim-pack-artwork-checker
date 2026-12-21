@@ -29,6 +29,14 @@ def run_tests() -> None:
         users = {u["role"]: u for u in data["users"]}
         assert len(data["artworks"]) == 12
         assert data["audit_status"]["valid"] is True
+        assert data["audit_summary"]["valid"] is True
+        assert "stats" in data and "users" in data and "artworks" in data and "audit_summary" in data
+
+        # Verify Cache-Control header on artwork images
+        img_resp = client.get("/static/artworks/A01_Red_Vine_Face_Serum.png")
+        assert img_resp.status_code == 200
+        assert "max-age=3600" in img_resp.headers.get("cache-control", ""), img_resp.headers
+        print("[PASS] 1b. Static artwork Cache-Control header verified (public, max-age=3600)")
 
         a01 = next(a for a in data["artworks"] if a["code"] == "A01")
         a02 = next(a for a in data["artworks"] if a["code"] == "A02")

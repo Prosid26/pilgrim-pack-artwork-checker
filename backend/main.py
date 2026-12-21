@@ -25,6 +25,7 @@ from typing import Dict, List, Optional
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session, joinedload
@@ -72,6 +73,7 @@ default_local_origins = ["http://localhost:3000", "http://127.0.0.1:3000"]
 parsed_origins = [o.strip() for o in cors_origins_env.split(",") if o.strip()]
 allowed_origins = list(dict.fromkeys([*default_local_origins, *parsed_origins]))
 
+app.add_middleware(GZipMiddleware, minimum_size=500)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins,
@@ -81,8 +83,17 @@ app.add_middleware(
     expose_headers=["Content-Disposition"],
 )
 
-app.mount("/static/artworks", StaticFiles(directory=str(ARTWORKS_STATIC_DIR)), name="artworks")
-app.mount("/static/uploads", StaticFiles(directory=str(UPLOADS_DIR)), name="uploads")
+
+class CachedStaticFiles(StaticFiles):
+    async def get_response(self, path: str, scope):
+        response = await super().get_response(path, scope)
+        if response.status_code == 200:
+            response.headers["Cache-Control"] = "public, max-age=3600"
+        return response
+
+
+app.mount("/static/artworks", CachedStaticFiles(directory=str(ARTWORKS_STATIC_DIR)), name="artworks")
+app.mount("/static/uploads", CachedStaticFiles(directory=str(UPLOADS_DIR)), name="uploads")
 
 
 @app.on_event("startup")
@@ -209,6 +220,7 @@ def _serialize_summary(artwork: Artwork) -> ArtworkSummaryOut:
     latest = versions[-1]
     ready_versions = [v for v in versions if v.workflow_status == "READY_TO_PRINT"]
     ready_num = ready_versions[-1].version_number if ready_versions else None
+    findings = latest.check_findings or []
     return ArtworkSummaryOut(
         id=artwork.id,
         code=artwork.code,
@@ -219,7 +231,10 @@ def _serialize_summary(artwork: Artwork) -> ArtworkSummaryOut:
         ready_version_number=ready_num,
         thumbnail_url=latest.image_url,
         auto_check_status=latest.auto_check_status,
-        issue_count=len(latest.check_findings or []),
+        issue_count=len(findings),
+        critical_count=sum(1 for f in findings if f.get("severity") == "CRITICAL"),
+        finding_error_types=[str(f.get("error_type", "")) for f in findings if f.get("error_type")],
+        finding_rule_ids=[str(f.get("rule_id", "")) for f in findings if f.get("rule_id")],
         workflow_status=latest.workflow_status,
         current_step=latest.current_step,
         waiting_on_role=_waiting_role(latest),
@@ -303,8 +318,15 @@ def bootstrap(db: Session = Depends(get_db)):
         "artworks": [_serialize_summary(a).model_dump() for a in artworks if a.versions],
         "stats": _compute_stats(artworks, db),
         "audit_status": audit_status,
+        "audit_summary": audit_status,
         "products": products,
     }
+
+
+@app.get("/api/stats")
+def get_stats(db: Session = Depends(get_db)):
+    artworks = db.query(Artwork).options(joinedload(Artwork.versions)).all()
+    return _compute_stats(artworks, db)
 
 
 @app.get("/api/users", response_model=List[UserOut])
