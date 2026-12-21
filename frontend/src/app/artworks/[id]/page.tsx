@@ -12,6 +12,7 @@ import {
 import type { AuditVerifyResult } from "@/lib/types";
 import { useActiveUser } from "@/components/UserContext";
 import { Navbar } from "@/components/Navbar";
+import { SlidingTabs } from "@/components/SlidingTabs";
 import { AutoCheckBadge, WorkflowBadge } from "@/components/StatusBadge";
 import { ArtworkViewer } from "@/components/ArtworkViewer";
 import { CheckReportTab } from "@/components/CheckReportTab";
@@ -252,10 +253,11 @@ export default function ArtworkProofingPage() {
                 </span>
               </div>
 
-              {/* Clean Underline Tab Bar */}
-              <div className="sticky top-[106px] z-10 flex items-center gap-5 overflow-x-auto border-b border-rule bg-surface px-4 lg:top-0">
-                {(
-                  [
+              {/* Clean Sliding Underline Tab Bar */}
+              <div className="sticky top-[106px] z-10 border-b border-rule bg-surface px-4 lg:top-0">
+                <SlidingTabs
+                  compact
+                  items={[
                     {
                       id: "preflight",
                       label: "Preflight",
@@ -268,29 +270,10 @@ export default function ArtworkProofingPage() {
                       label: "Audit Log",
                       count: artwork.audit_logs.length,
                     },
-                  ] as const
-                ).map((t) => {
-                  const active = activeTab === t.id;
-                  return (
-                    <button
-                      key={t.id}
-                      type="button"
-                      onClick={() => setActiveTab(t.id)}
-                      className={`shrink-0 whitespace-nowrap border-b-2 py-2.5 text-[12px] font-medium transition-colors ${
-                        active
-                          ? "border-ink text-ink"
-                          : "border-transparent text-ink-muted hover:text-ink"
-                      }`}
-                    >
-                      {t.label}
-                      {t.count != null && (
-                        <sup className="ml-1 font-mono text-[9px] tabular-nums text-ink-faint">
-                          {t.count}
-                        </sup>
-                      )}
-                    </button>
-                  );
-                })}
+                  ]}
+                  activeId={activeTab}
+                  onChange={(next) => setActiveTab(next)}
+                />
               </div>
 
               {activeTab === "preflight" && (

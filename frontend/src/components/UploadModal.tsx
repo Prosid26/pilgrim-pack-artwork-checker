@@ -142,7 +142,7 @@ export function UploadModal({
       aria-modal="true"
       aria-label="Upload proof"
     >
-      <div className="flex max-h-[90dvh] w-[calc(100vw-2rem)] max-w-lg flex-col overflow-hidden rounded-[2px] border border-rule bg-surface">
+      <div className="modal-enter flex max-h-[90dvh] w-[calc(100vw-2rem)] max-w-lg flex-col overflow-hidden rounded-[2px] border border-rule bg-surface">
         <div className="flex items-start justify-between gap-3 border-b border-rule px-5 py-4">
           <div className="min-w-0">
             <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted">

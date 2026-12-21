@@ -118,9 +118,29 @@ export function ArtworkViewer({
             backgroundColor: isSelected ? tint : "transparent",
           }}
           className={`pointer-events-none absolute border transition-colors ${
-            isSelected ? "z-20 outline outline-1 outline-offset-2 outline-ink" : "z-10"
+            isSelected ? "z-20" : "z-10"
           }`}
         >
+          {/* Precision 4-corner architectural registration brackets tightening on selection */}
+          {isSelected && (
+            <span
+              key={`bracket-${idx}`}
+              aria-hidden="true"
+              className="bracket-tighten pointer-events-none absolute -inset-[5px]"
+              style={{
+                background:
+                  `linear-gradient(${color}, ${color}) left top / 8px 1.5px no-repeat, ` +
+                  `linear-gradient(${color}, ${color}) left top / 1.5px 8px no-repeat, ` +
+                  `linear-gradient(${color}, ${color}) right top / 8px 1.5px no-repeat, ` +
+                  `linear-gradient(${color}, ${color}) right top / 1.5px 8px no-repeat, ` +
+                  `linear-gradient(${color}, ${color}) left bottom / 8px 1.5px no-repeat, ` +
+                  `linear-gradient(${color}, ${color}) left bottom / 1.5px 8px no-repeat, ` +
+                  `linear-gradient(${color}, ${color}) right bottom / 8px 1.5px no-repeat, ` +
+                  `linear-gradient(${color}, ${color}) right bottom / 1.5px 8px no-repeat`,
+              }}
+            />
+          )}
+
           <button
             type="button"
             data-finding-pin={idx + 1}
@@ -418,8 +438,11 @@ export function ArtworkViewer({
               style={{
                 transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
                 transformOrigin: "center center",
+                transition: isPanning
+                  ? "none"
+                  : "transform 300ms cubic-bezier(0.22, 1, 0.36, 1)",
               }}
-              className="crop-marks relative w-full max-w-[920px] transition-transform duration-150 ease-out"
+              className="crop-marks relative w-full max-w-[920px]"
             >
               <div className="overflow-hidden border border-rule bg-surface">
                 <div

@@ -10,9 +10,12 @@ import {
   preloadArtwork,
   usePackGuardBootstrap,
 } from "@/lib/usePackGuardData";
+import { useCountUp } from "@/lib/useCountUp";
 import type { AuditVerifyResult } from "@/lib/types";
 import { useActiveUser } from "@/components/UserContext";
 import { Navbar } from "@/components/Navbar";
+import { StudioActivityStrip } from "@/components/StudioActivityStrip";
+import { SlidingTabs } from "@/components/SlidingTabs";
 import { PressProofDesk } from "@/components/PressProofDesk";
 import { PortfolioContactStrip } from "@/components/PortfolioContactStrip";
 import {
@@ -199,6 +202,16 @@ export default function DashboardPage() {
         metrics.myQueueCount === 1 ? "proof awaiting" : "proofs awaiting"
       } your ${activeUser.name.replace(/\s*\(.*?\)\s*/g, "")} sign-off`;
 
+  const clearedDisplay = useCountUp(
+    stats?.ready_to_print ?? metrics.clearedCount,
+    550,
+    !isLoading
+  );
+  const heldDisplay = useCountUp(metrics.heldCount, 550, !isLoading);
+  const signOffDisplay = useCountUp(metrics.inSignOffCount, 550, !isLoading);
+
+  const filterKey = `${tab}-${familyFilter || "none"}-${gateFilter || "none"}-${search.trim()}`;
+
   return (
     <div className="min-h-screen overflow-x-clip bg-canvas">
       <Navbar
@@ -208,6 +221,12 @@ export default function DashboardPage() {
         onOpenAuditModal={() => setAuditModalOpen(true)}
         onOpenUploadModal={() => setUploadModalOpen(true)}
         onResetDemo={handleResetDemo}
+      />
+
+      <StudioActivityStrip
+        artworks={artworks}
+        auditStatus={auditStatus}
+        onOpenAuditModal={() => setAuditModalOpen(true)}
       />
 
       <main className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
@@ -246,21 +265,21 @@ export default function DashboardPage() {
             {
               id: "cleared" as FilterTab,
               label: "Cleared for Press",
-              value: isLoading ? "—" : (stats?.ready_to_print ?? metrics.clearedCount),
+              value: isLoading ? "—" : clearedDisplay,
               accent: "var(--botanical)",
               active: tab === "cleared",
             },
             {
               id: "held" as FilterTab,
               label: "Held for Revision",
-              value: isLoading ? "—" : metrics.heldCount,
+              value: isLoading ? "—" : heldDisplay,
               accent: "var(--vermilion)",
               active: tab === "held",
             },
             {
               id: "in_signoff" as FilterTab,
               label: "In Sign-Off",
-              value: isLoading ? "—" : metrics.inSignOffCount,
+              value: isLoading ? "—" : signOffDisplay,
               accent: "var(--pressblue)",
               active: tab === "in_signoff",
             },
@@ -342,37 +361,20 @@ export default function DashboardPage() {
 
         {/* Contact-Sheet Artwork Index */}
         <section id="proof-index" className="scroll-mt-16 py-6">
-          {/* Hairline Tab Bar */}
+          {/* Hairline Sliding Tab Bar */}
           <div className="flex flex-col gap-3 border-b border-rule sm:flex-row sm:items-end sm:justify-between">
-            <div className="flex max-w-full items-center gap-5 overflow-x-auto">
-              {(
-                [
+            <div className="flex max-w-full items-center gap-4 overflow-x-auto">
+              <SlidingTabs
+                items={[
                   { id: "all", label: "All", count: artworks.length },
                   { id: "my_queue", label: "My Queue", count: metrics.myQueueCount },
                   { id: "held", label: "Held", count: metrics.heldCount },
                   { id: "in_signoff", label: "In Sign-Off", count: metrics.inSignOffCount },
                   { id: "cleared", label: "Cleared", count: metrics.clearedCount },
-                ] as const
-              ).map((item) => {
-                const active = tab === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setTab(item.id)}
-                    className={`relative shrink-0 whitespace-nowrap pb-2.5 text-[13px] font-medium transition-colors ${
-                      active
-                        ? "border-b-2 border-ink text-ink"
-                        : "border-b-2 border-transparent text-ink-muted hover:text-ink"
-                    }`}
-                  >
-                    {item.label}
-                    <sup className="ml-1 font-mono text-[10px] tabular-nums text-ink-faint">
-                      {item.count}
-                    </sup>
-                  </button>
-                );
-              })}
+                ]}
+                activeId={tab}
+                onChange={(next) => setTab(next)}
+              />
 
               {hasAnyFilter && (
                 <button
@@ -472,8 +474,11 @@ export default function DashboardPage() {
                 )}
               </div>
             ) : viewMode === "sheet" ? (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {filtered.map((item) => {
+              <div
+                key={filterKey}
+                className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+              >
+                {filtered.map((item, cardIdx) => {
                   const statusText =
                     item.workflow_status === "READY_TO_PRINT"
                       ? "Cleared for press"
@@ -499,7 +504,8 @@ export default function DashboardPage() {
                       href={`/artworks/${item.id}`}
                       onMouseEnter={() => preloadArtwork(item.id)}
                       onFocus={() => preloadArtwork(item.id)}
-                      className="group flex min-w-0 flex-col rounded-[2px] border border-rule bg-surface transition-colors hover:border-ink-muted focus:outline-none"
+                      style={{ animationDelay: `${Math.min(cardIdx, 11) * 28}ms` }}
+                      className="card-stagger-enter group flex min-w-0 flex-col rounded-[2px] border border-rule bg-surface transition-colors hover:border-ink-muted focus:outline-none"
                     >
                       {/* Top Hairline Metadata Strip */}
                       <div className="flex items-center justify-between border-b border-rule px-3 py-1.5 font-mono text-[10px] text-ink-muted">
@@ -507,14 +513,14 @@ export default function DashboardPage() {
                         <span>v{item.latest_version_number}</span>
                       </div>
 
-                      {/* Matte Paper Preview Well */}
-                      <div className="aspect-[4/3] w-full overflow-hidden border-b border-rule bg-mat/70 p-3.5">
+                      {/* Matte Paper Preview Well with Hover Crop Marks */}
+                      <div className="proof-card-crops aspect-[4/3] w-full overflow-hidden border-b border-rule bg-mat/70 p-3.5">
                         <img
                           src={resolveAssetUrl(item.thumbnail_url)}
                           alt={`${item.code} ${item.product_name}`}
                           loading="lazy"
                           decoding="async"
-                          className="h-full w-full object-contain"
+                          className="h-full w-full object-contain transition-transform duration-300 ease-out group-hover:scale-[1.03]"
                         />
                       </div>
 

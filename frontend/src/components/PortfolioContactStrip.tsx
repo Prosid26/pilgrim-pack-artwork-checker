@@ -62,7 +62,7 @@ export function PortfolioContactStrip({
               <Link
                 href={`/artworks/${a.id}`}
                 data-contact-sku={a.code}
-                className="block px-3 py-2.5 transition-colors hover:bg-mat/60 focus:outline-none"
+                className="group/tile block px-3 py-2.5 transition-colors hover:bg-mat/60 focus:outline-none"
               >
                 <div className="flex items-baseline justify-between gap-1">
                   <span className="font-mono text-[11px] font-medium text-ink">
@@ -82,7 +82,7 @@ export function PortfolioContactStrip({
                       <span
                         key={t.key}
                         title={`${t.label}: ${flagged ? "Flagged" : "OK"}`}
-                        className="h-[3px]"
+                        className="h-[3px] transition-transform duration-150 ease-out group-hover/tile:scale-y-[1.4]"
                         style={{
                           backgroundColor: flagged
                             ? "var(--vermilion)"
