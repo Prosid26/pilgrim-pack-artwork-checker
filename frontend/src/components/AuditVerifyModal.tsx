@@ -79,7 +79,7 @@ export function AuditVerifyModal({
 
         <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
           <div
-            className="border-l-2 px-3.5 py-3"
+            className="relative overflow-hidden border-l-2 px-3.5 py-3"
             style={{
               backgroundColor: current?.valid
                 ? "var(--botanical-soft)"
@@ -89,13 +89,22 @@ export function AuditVerifyModal({
                 : "var(--vermilion)",
             }}
           >
+            {loading && (
+              <span
+                aria-hidden="true"
+                className="ticker-progress-bar pointer-events-none absolute right-0 bottom-0 left-0 h-[2px]"
+                style={{ backgroundColor: "var(--botanical)" }}
+              />
+            )}
             <p
               className="text-[13px] font-semibold"
               style={{
                 color: current?.valid ? "var(--botanical)" : "var(--vermilion)",
               }}
             >
-              {current?.valid
+              {loading
+                ? "Recomputing SHA-256 Chain from Genesis Block…"
+                : current?.valid
                 ? "SHA-256 Chain Intact from Genesis Block"
                 : `Integrity Violation at entry #${current?.broken_at_seq}`}
             </p>

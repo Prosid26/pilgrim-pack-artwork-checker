@@ -87,19 +87,64 @@ export function PressProofDesk({
   }, [artworks]);
 
   const [selectedCode, setSelectedCode] = useState("A07");
+  const [carouselPaused, setCarouselPaused] = useState(false);
   const [loupeEnabled, setLoupeEnabled] = useState(true);
   const [autoInspect, setAutoInspect] = useState(true);
   const [pointerActive, setPointerActive] = useState(false);
   const [stopIdx, setStopIdx] = useState(0);
   const [tapZoomed, setTapZoomed] = useState(false);
   const [sheetSize, setSheetSize] = useState({ w: 0, h: 0 });
+  const [parallaxY, setParallaxY] = useState(0);
 
   const lensRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
+  const deskRef = useRef<HTMLElement>(null);
   const resumeTimerRef = useRef<number | null>(null);
 
   const activeArtwork =
     filmstrip.find((a) => a.code === selectedCode) || filmstrip[0] || null;
+
+  // Auto-advance spotlight carousel every 6s (pauses on hover/pointer/manual selection)
+  useEffect(() => {
+    if (carouselPaused || pointerActive || tapZoomed || filmstrip.length <= 1) {
+      return;
+    }
+    const id = window.setInterval(() => {
+      setSelectedCode((curr) => {
+        const idx = filmstrip.findIndex((a) => a.code === curr);
+        const next = filmstrip[(idx + 1) % filmstrip.length];
+        return next?.code || curr;
+      });
+    }, 6000);
+    return () => window.clearInterval(id);
+  }, [carouselPaused, pointerActive, tapZoomed, filmstrip]);
+
+  // Subtle scroll-linked parallax (±14px on desktop >=1024px)
+  useEffect(() => {
+    let rafId = 0;
+    const update = () => {
+      if (window.innerWidth < 1024 || !deskRef.current) {
+        setParallaxY(0);
+        return;
+      }
+      const rect = deskRef.current.getBoundingClientRect();
+      const centerDelta = (rect.top + rect.height / 2 - window.innerHeight / 2) / window.innerHeight;
+      const clamped = Math.max(-1, Math.min(1, centerDelta));
+      setParallaxY(Math.round(clamped * 14 * 10) / 10);
+    };
+    const onScroll = () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
 
   const { data: activeDetail } = useArtworkDetail(activeArtwork?.id ?? null);
 
@@ -152,12 +197,12 @@ export function PressProofDesk({
   const autoRunning =
     loupeEnabled && autoInspect && !pointerActive && !tapZoomed;
 
-  // Responsive 2.0s cadence so motion is unmistakably alive on open
+  // Responsive 1.8s cadence so motion is unmistakably alive on open
   useEffect(() => {
     if (!autoRunning || inspectStops.length <= 1) return;
     const id = window.setInterval(() => {
       setStopIdx((i) => (i + 1) % inspectStops.length);
-    }, 2000);
+    }, 1800);
     return () => window.clearInterval(id);
   }, [autoRunning, inspectStops.length]);
 
@@ -281,9 +326,17 @@ export function PressProofDesk({
       : "var(--botanical)";
 
   return (
-    <section className="grid grid-cols-1 border-b border-rule lg:grid-cols-12">
+    <section
+      ref={deskRef}
+      onMouseEnter={() => setCarouselPaused(true)}
+      onMouseLeave={() => setCarouselPaused(false)}
+      className="grid grid-cols-1 border-b border-rule lg:grid-cols-12"
+    >
       {/* Left: Live Proof Mat with Autonomous + Manual 2.2x Optical Print Loupe */}
-      <div className="min-w-0 py-6 lg:col-span-7 lg:border-r lg:border-rule lg:pr-8">
+      <div
+        style={{ transform: `translate3d(0, ${-parallaxY * 0.5}px, 0)` }}
+        className="min-w-0 py-6 will-change-transform lg:col-span-7 lg:border-r lg:border-rule lg:pr-8"
+      >
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted">
           <div className="flex flex-wrap items-center gap-2">
             <span>Proof Sheet</span>
@@ -379,7 +432,7 @@ export function PressProofDesk({
                     src={resolveAssetUrl(activeArtwork.thumbnail_url)}
                     alt={`${activeArtwork.code} ${activeArtwork.product_name} proof sheet`}
                     draggable={false}
-                    className={`proof-sheet-enter block h-auto w-full select-none transition-transform duration-200 ${
+                    className={`curtain-sheet-reveal block h-auto w-full select-none transition-transform duration-200 ${
                       tapZoomed ? "scale-[1.75] cursor-zoom-out" : "scale-100"
                     }`}
                   />
@@ -501,7 +554,7 @@ export function PressProofDesk({
                     setSelectedCode(item.code);
                     setTapZoomed(false);
                   }}
-                  className={`flex min-h-[40px] shrink-0 items-center gap-2 rounded-[2px] border px-2.5 py-1 transition-colors ${
+                  className={`relative flex min-h-[42px] shrink-0 items-center gap-2 overflow-hidden rounded-[2px] border px-2.5 py-1 transition-colors ${
                     selected
                       ? "border-ink bg-surface text-ink"
                       : "border-rule bg-canvas text-ink-muted hover:border-ink-muted hover:text-ink"
@@ -520,6 +573,14 @@ export function PressProofDesk({
                       {item.issue_count === 0 ? "OK" : `${item.issue_count} err`}
                     </div>
                   </div>
+                  {selected && !carouselPaused && !pointerActive && (
+                    <span
+                      key={`cprog-${item.code}`}
+                      data-carousel-progress="true"
+                      aria-hidden="true"
+                      className="carousel-progress-bar pointer-events-none absolute bottom-0 left-0 h-[2px] w-full bg-ink"
+                    />
+                  )}
                 </button>
               );
             })}
@@ -537,7 +598,10 @@ export function PressProofDesk({
       </div>
 
       {/* Right: Living Preflight & Sign-Off Ledger */}
-      <div className="flex min-w-0 flex-col justify-between divide-y divide-rule py-6 lg:col-span-5 lg:pl-8">
+      <div
+        style={{ transform: `translate3d(0, ${parallaxY * 0.5}px, 0)` }}
+        className="flex min-w-0 flex-col justify-between divide-y divide-rule py-6 will-change-transform lg:col-span-5 lg:pl-8"
+      >
         <div className="pb-6">
           <div className="flex items-baseline justify-between gap-2">
             <h2 className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink-muted">

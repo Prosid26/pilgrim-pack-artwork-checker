@@ -122,9 +122,11 @@ export default function ArtworkProofingPage() {
                 <span className="font-mono text-[12px] font-medium text-ink">
                   {artwork.code}
                 </span>
-                <h1 className="min-w-0 truncate font-serif text-[20px] font-medium leading-none text-ink sm:text-[22px]">
-                  {artwork.product_name}
-                </h1>
+                <span className="inline-block min-w-0 max-w-full overflow-hidden align-middle">
+                  <h1 className="mask-reveal-line min-w-0 truncate font-serif text-[20px] font-medium leading-none text-ink sm:text-[22px]">
+                    {artwork.product_name}
+                  </h1>
+                </span>
               </>
             )}
 

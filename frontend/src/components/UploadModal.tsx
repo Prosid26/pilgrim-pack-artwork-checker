@@ -44,6 +44,7 @@ export function UploadModal({
   const [dragging, setDragging] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [scanStage, setScanStage] = useState(0);
+  const [elapsedMs, setElapsedMs] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -67,13 +68,20 @@ export function UploadModal({
   useEffect(() => {
     if (!submitting) {
       setScanStage(0);
+      setElapsedMs(0);
       return;
     }
     setScanStage(0);
+    setElapsedMs(0);
+    const start = performance.now();
+    const timer = window.setInterval(() => {
+      setElapsedMs(Math.max(0, performance.now() - start));
+    }, 100);
     const t1 = window.setTimeout(() => setScanStage(1), 650);
     const t2 = window.setTimeout(() => setScanStage(2), 3400);
     const t3 = window.setTimeout(() => setScanStage(3), 5800);
     return () => {
+      window.clearInterval(timer);
       window.clearTimeout(t1);
       window.clearTimeout(t2);
       window.clearTimeout(t3);
@@ -320,6 +328,12 @@ export function UploadModal({
 
           {submitting && (
             <div className="space-y-2 border border-rule bg-mat/40 p-3">
+              <div className="flex items-center justify-between border-b border-rule pb-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-muted">
+                <span>Live Preflight Pipeline</span>
+                <span className="tabular-nums text-ink">
+                  {(elapsedMs / 1000).toFixed(1)}s
+                </span>
+              </div>
               {SCAN_STAGES.map((label, idx) => {
                 const done = idx < scanStage;
                 const active = idx === scanStage;

@@ -245,6 +245,126 @@
   animation: pg-modal-in 190ms var(--ease-optical) both;
 }
 
+/* Infinite continuous luxury editorial marquee */
+@keyframes pg-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: pg-marquee 38s linear infinite;
+}
+
+.marquee-wrap:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Masked editorial display heading slide-up reveal */
+@keyframes pg-mask-up {
+  0% {
+    transform: translateY(105%);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.mask-reveal-line {
+  display: inline-block;
+  animation: pg-mask-up 640ms var(--ease-optical) both;
+}
+
+/* Editorial curtain + subtle scale settle on proof showcase swap */
+@keyframes pg-curtain-reveal {
+  0% {
+    clip-path: inset(0 18% 0 0);
+    transform: scale(1.045);
+    opacity: 0.72;
+  }
+  100% {
+    clip-path: inset(0 0 0 0);
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.curtain-sheet-reveal {
+  animation: pg-curtain-reveal 520ms var(--ease-optical) both;
+}
+
+/* Live 6s filmstrip carousel progress rule */
+@keyframes pg-carousel-progress {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.carousel-progress-bar {
+  transform-origin: left center;
+  animation: pg-carousel-progress 6000ms linear both;
+}
+
+/* Luxury editorial dual-text slide / curtain fill button */
+.btn-editorial {
+  position: relative;
+  overflow: hidden;
+}
+.btn-editorial .btn-label-wrap {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  height: 1.25em;
+  overflow: hidden;
+  line-height: 1.25em;
+}
+.btn-editorial .btn-label-primary,
+.btn-editorial .btn-label-hover {
+  transition: transform 300ms var(--ease-optical);
+}
+.btn-editorial:hover .btn-label-primary {
+  transform: translateY(-100%);
+}
+.btn-editorial .btn-label-hover {
+  transform: translateY(0);
+}
+.btn-editorial:hover .btn-label-hover {
+  transform: translateY(-100%);
+}
+
+/* Contact sheet expanding bottom ink underline */
+.card-ink-underline {
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 380ms var(--ease-optical);
+}
+.group:hover .card-ink-underline {
+  transform: scaleX(1);
+}
+
+/* Scroll-triggered section choreography */
+.reveal-section {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 540ms var(--ease-optical), transform 540ms var(--ease-optical);
+  will-change: opacity, transform;
+}
+.reveal-section.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 /* Contact sheet hover registration crop marks */
 .proof-card-crops {
   position: relative;
@@ -292,11 +412,20 @@
   .ticker-slide-in,
   .ticker-progress-bar,
   .proof-sheet-enter,
+  .curtain-sheet-reveal,
+  .mask-reveal-line,
+  .marquee-track,
+  .carousel-progress-bar,
   .card-stagger-enter,
   .bar-draw-in,
   .bracket-tighten,
   .modal-enter {
     animation: none !important;
+  }
+  .reveal-section {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
   }
 }
 

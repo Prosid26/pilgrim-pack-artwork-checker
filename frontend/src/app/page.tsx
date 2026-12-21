@@ -11,11 +11,12 @@ import {
   usePackGuardBootstrap,
 } from "@/lib/usePackGuardData";
 import { useCountUp } from "@/lib/useCountUp";
-import type { AuditVerifyResult } from "@/lib/types";
+import type { ArtworkSummary, AuditVerifyResult } from "@/lib/types";
 import { useActiveUser } from "@/components/UserContext";
 import { Navbar } from "@/components/Navbar";
 import { StudioActivityStrip } from "@/components/StudioActivityStrip";
 import { SlidingTabs } from "@/components/SlidingTabs";
+import { RevealOnScroll } from "@/components/RevealOnScroll";
 import { PressProofDesk } from "@/components/PressProofDesk";
 import { PortfolioContactStrip } from "@/components/PortfolioContactStrip";
 import {
@@ -54,6 +55,7 @@ export default function DashboardPage() {
   const [auditOverride, setAuditOverride] = useState<AuditVerifyResult | null>(
     null
   );
+  const [hoveredRow, setHoveredRow] = useState<ArtworkSummary | null>(null);
 
   useEffect(() => {
     if (data?.users) setUsers(data.users);
@@ -234,7 +236,17 @@ export default function DashboardPage() {
         <section className="pt-7 pb-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-baseline sm:justify-between">
             <h1 className="font-serif text-[30px] font-medium leading-[1.12] tracking-[-0.02em] text-ink sm:text-[36px]">
-              Release Batch — Packaging Proofs
+              <span className="inline-block overflow-hidden align-bottom">
+                <span className="mask-reveal-line">Release Batch —&nbsp;</span>
+              </span>
+              <span className="inline-block overflow-hidden align-bottom">
+                <span
+                  className="mask-reveal-line"
+                  style={{ animationDelay: "80ms" }}
+                >
+                  Packaging Proofs
+                </span>
+              </span>
             </h1>
 
             {activeUser && (
@@ -260,6 +272,7 @@ export default function DashboardPage() {
         </section>
 
         {/* Flat Ruled Metric Strip (Replaces SaaS KPI cards) */}
+        <RevealOnScroll delayMs={40}>
         <section className="grid grid-cols-2 border-t border-b border-rule lg:grid-cols-4 lg:divide-x lg:divide-rule">
           {[
             {
@@ -324,8 +337,10 @@ export default function DashboardPage() {
             </button>
           ))}
         </section>
+        </RevealOnScroll>
 
         {/* Interactive Press Proof Desk (Optical Loupe + Preflight Ledger) */}
+        <RevealOnScroll delayMs={90}>
         <PressProofDesk
           artworks={artworks}
           familyFilter={familyFilter}
@@ -355,11 +370,15 @@ export default function DashboardPage() {
             scrollToIndex();
           }}
         />
+        </RevealOnScroll>
 
         {/* Compact Portfolio Contact Strip */}
+        <RevealOnScroll delayMs={60}>
         <PortfolioContactStrip artworks={artworks} />
+        </RevealOnScroll>
 
         {/* Contact-Sheet Artwork Index */}
+        <RevealOnScroll delayMs={60}>
         <section id="proof-index" className="scroll-mt-16 py-6">
           {/* Hairline Sliding Tab Bar */}
           <div className="flex flex-col gap-3 border-b border-rule sm:flex-row sm:items-end sm:justify-between">
@@ -520,7 +539,7 @@ export default function DashboardPage() {
                           alt={`${item.code} ${item.product_name}`}
                           loading="lazy"
                           decoding="async"
-                          className="h-full w-full object-contain transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                          className="h-full w-full object-contain transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
                         />
                       </div>
 
@@ -543,6 +562,11 @@ export default function DashboardPage() {
                           />
                         </div>
                       </div>
+                      {/* Expanding bottom ink hairline */}
+                      <span
+                        aria-hidden="true"
+                        className="card-ink-underline block h-[1.5px] w-full bg-ink"
+                      />
                     </Link>
                   );
                 })}
@@ -584,11 +608,17 @@ export default function DashboardPage() {
                         <th className="px-4 py-2.5 text-right">Open</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-rule">
+                    <tbody
+                      className="divide-y divide-rule"
+                      onMouseLeave={() => setHoveredRow(null)}
+                    >
                       {filtered.map((item) => (
                         <tr
                           key={item.id}
-                          onMouseEnter={() => preloadArtwork(item.id)}
+                          onMouseEnter={() => {
+                            preloadArtwork(item.id);
+                            setHoveredRow(item);
+                          }}
                           className="transition-colors hover:bg-mat/35"
                         >
                           <td className="px-4 py-3 font-mono text-[12px] font-medium text-ink whitespace-nowrap">
@@ -642,7 +672,47 @@ export default function DashboardPage() {
             )}
           </div>
         </section>
+        </RevealOnScroll>
       </main>
+
+      {/* Desktop Lookbook Floating Thumbnail Preview for Ledger Table */}
+      {viewMode === "table" && (
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none fixed right-8 bottom-8 z-30 hidden w-[236px] rounded-[2px] border border-rule bg-surface p-2 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] lg:block ${
+            hoveredRow
+              ? "translate-y-0 scale-100 opacity-100"
+              : "translate-y-2 scale-95 opacity-0"
+          }`}
+        >
+          {hoveredRow && (
+            <>
+              <div className="aspect-[4/3] w-full overflow-hidden border border-rule bg-mat p-2">
+                <img
+                  src={resolveAssetUrl(hoveredRow.thumbnail_url)}
+                  alt=""
+                  className="h-full w-full object-contain"
+                />
+              </div>
+              <div className="mt-2 flex items-baseline justify-between gap-2 px-0.5">
+                <span className="font-mono text-[10px] font-medium text-ink">
+                  {hoveredRow.code} · v{hoveredRow.latest_version_number}
+                </span>
+                <span className="font-mono text-[9px] uppercase tracking-[0.06em] text-ink-muted">
+                  {hoveredRow.issue_count === 0
+                    ? "Clean"
+                    : `${hoveredRow.issue_count} ${
+                        hoveredRow.issue_count === 1 ? "flag" : "flags"
+                      }`}
+                </span>
+              </div>
+              <p className="mt-0.5 truncate px-0.5 font-serif text-[13px] text-ink-secondary">
+                {hoveredRow.product_name}
+              </p>
+            </>
+          )}
+        </div>
+      )}
 
       <AuditVerifyModal
         open={auditModalOpen}

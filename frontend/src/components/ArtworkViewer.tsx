@@ -31,6 +31,7 @@ export function ArtworkViewer({
   const [sliderPct, setSliderPct] = useState(50);
   const sliderRef = useRef<HTMLDivElement>(null);
   const draggingSlider = useRef(false);
+  const sweepCancelledRef = useRef(false);
 
   const findings = version.check_findings || [];
 
@@ -38,6 +39,48 @@ export function ArtworkViewer({
     setPan({ x: 0, y: 0 });
     setZoom(1);
   }, [version.id, panelFocus]);
+
+  // One-time gentle Curtain Wipe discovery sweep when switching to slider mode
+  useEffect(() => {
+    if (!compareOpen || compareStyle !== "slider") return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+    sweepCancelledRef.current = false;
+    let rafId = 0;
+    const start = performance.now();
+    const duration = 1400;
+    const tick = (now: number) => {
+      if (sweepCancelledRef.current || draggingSlider.current) return;
+      const t = Math.min(1, (now - start) / duration);
+      // Smooth sine keyframes: 50 -> 64 -> 42 -> 50
+      let next = 50;
+      if (t < 0.35) {
+        const k = t / 0.35;
+        next = 50 + 14 * Math.sin((k * Math.PI) / 2);
+      } else if (t < 0.72) {
+        const k = (t - 0.35) / 0.37;
+        next = 64 - 22 * (0.5 - 0.5 * Math.cos(k * Math.PI));
+      } else {
+        const k = (t - 0.72) / 0.28;
+        next = 42 + 8 * (0.5 - 0.5 * Math.cos(k * Math.PI));
+      }
+      setSliderPct(next);
+      if (t < 1) {
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        setSliderPct(50);
+      }
+    };
+    rafId = window.requestAnimationFrame(tick);
+    return () => {
+      sweepCancelledRef.current = true;
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [compareOpen, compareStyle, version.id]);
 
   const prevSet = new Set(
     (previousVersion?.check_findings || []).map((f) => `${f.error_type}|${f.found}`)
@@ -366,6 +409,7 @@ export function ArtworkViewer({
                 <div
                   ref={sliderRef}
                   onPointerDown={(e) => {
+                    sweepCancelledRef.current = true;
                     draggingSlider.current = true;
                     e.currentTarget.setPointerCapture(e.pointerId);
                     updateSliderFromClientX(e.clientX);

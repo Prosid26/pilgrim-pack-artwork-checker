@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { formatRoleLabel } from "@/lib/format";
 import type { ArtworkSummary, AuditVerifyResult } from "@/lib/types";
 
-interface TickerEvent {
+interface MarqueeItem {
   id: string;
-  label: string;
+  text: string;
   href?: string;
   action?: "audit";
   tone: "botanical" | "vermilion" | "pressblue" | "ochre";
@@ -23,159 +23,122 @@ export function StudioActivityStrip({
   onOpenAuditModal: () => void;
 }) {
   const router = useRouter();
-  const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
 
-  const events = useMemo<TickerEvent[]>(() => {
-    const list: TickerEvent[] = [];
-
-    if (auditStatus) {
-      list.push({
-        id: "audit-status",
-        label: auditStatus.valid
-          ? `Audit Ledger · ${auditStatus.total_entries} SHA-256 entries verified intact`
-          : `Audit Ledger · Integrity alert at entry #${auditStatus.broken_at_seq}`,
-        action: "audit",
-        tone: auditStatus.valid ? "botanical" : "vermilion",
-      });
-    }
+  const items = useMemo<MarqueeItem[]>(() => {
+    const list: MarqueeItem[] = [];
 
     if (artworks.length > 0) {
       const cleared = artworks.filter((a) => a.workflow_status === "READY_TO_PRINT").length;
       const held = artworks.filter((a) => a.issue_count > 0).length;
       list.push({
-        id: "batch-status",
-        label: `Batch Status · ${cleared} cleared for press · ${held} held for revision`,
+        id: "batch-summary",
+        text: `BATCH · ${cleared} CLEARED / ${held} HELD OF ${artworks.length} PROOFS`,
         tone: "botanical",
       });
+    }
 
-      for (const a of artworks) {
-        if (a.code === "A07" && a.issue_count > 0) {
-          list.push({
-            id: "a07",
-            label: `${a.code} · ${a.issue_count} preflight spelling defects flagged (${a.product_name})`,
-            href: `/artworks/${a.id}`,
-            tone: "vermilion",
-          });
-        } else if (a.latest_version_number > 1) {
-          list.push({
-            id: `rev-${a.id}`,
-            label: `${a.code} v${a.latest_version_number} · Revised proof awaiting ${formatRoleLabel(a.waiting_on_role)}`,
-            href: `/artworks/${a.id}`,
-            tone: "pressblue",
-          });
-        } else if (a.code === "A11" && a.issue_count > 0) {
-          list.push({
-            id: "a11",
-            label: `${a.code} · MRP type legibility & tax line flagged`,
-            href: `/artworks/${a.id}`,
-            tone: "vermilion",
-          });
-        } else if (a.workflow_status === "PENDING_REGULATORY") {
-          list.push({
-            id: `reg-${a.id}`,
-            label: `${a.code} · Awaiting Regulatory sign-off (${a.product_name})`,
-            href: `/artworks/${a.id}`,
-            tone: "pressblue",
-          });
-        } else if (a.workflow_status === "PENDING_QUALITY") {
-          list.push({
-            id: `qa-${a.id}`,
-            label: `${a.code} · Awaiting Quality sign-off (${a.product_name})`,
-            href: `/artworks/${a.id}`,
-            tone: "pressblue",
-          });
-        }
+    if (auditStatus) {
+      list.push({
+        id: "audit-ledger",
+        text: auditStatus.valid
+          ? `AUDIT LEDGER · ${auditStatus.total_entries} SHA-256 ENTRIES VERIFIED`
+          : `AUDIT LEDGER · ALERT AT ENTRY #${auditStatus.broken_at_seq}`,
+        action: "audit",
+        tone: auditStatus.valid ? "botanical" : "vermilion",
+      });
+    }
+
+    for (const a of artworks) {
+      if (a.issue_count > 0) {
+        list.push({
+          id: `flag-${a.id}`,
+          text: `${a.code} · ${a.issue_count} ${a.issue_count === 1 ? "FLAG" : "FLAGS"} · ${a.product_name.toUpperCase()}`,
+          href: `/artworks/${a.id}`,
+          tone: "vermilion",
+        });
+      } else if (a.latest_version_number > 1) {
+        list.push({
+          id: `rev-${a.id}`,
+          text: `${a.code} v${a.latest_version_number} · AWAITING ${formatRoleLabel(a.waiting_on_role).toUpperCase()}`,
+          href: `/artworks/${a.id}`,
+          tone: "pressblue",
+        });
+      } else if (a.workflow_status === "READY_TO_PRINT") {
+        list.push({
+          id: `ok-${a.id}`,
+          text: `${a.code} · CLEARED FOR PRESS · ${a.product_name.toUpperCase()}`,
+          href: `/artworks/${a.id}`,
+          tone: "botanical",
+        });
+      } else {
+        list.push({
+          id: `gate-${a.id}`,
+          text: `${a.code} · ${formatRoleLabel(a.waiting_on_role).toUpperCase()} · ${a.product_name.toUpperCase()}`,
+          href: `/artworks/${a.id}`,
+          tone: "pressblue",
+        });
       }
     }
 
     return list;
   }, [artworks, auditStatus]);
 
-  useEffect(() => {
-    if (paused || events.length <= 1) return;
-    const id = window.setInterval(() => {
-      setIndex((i) => (i + 1) % events.length);
-    }, 3000);
-    return () => window.clearInterval(id);
-  }, [paused, events.length]);
+  if (items.length === 0) return null;
 
-  if (events.length === 0) return null;
-
-  const active = events[index % events.length];
-  const colorMap: Record<TickerEvent["tone"], string> = {
+  const colorMap: Record<MarqueeItem["tone"], string> = {
     botanical: "var(--botanical)",
     vermilion: "var(--vermilion)",
     pressblue: "var(--pressblue)",
     ochre: "var(--ochre)",
   };
 
+  const renderTrack = (prefix: string) =>
+    items.map((item) => (
+      <span key={`${prefix}-${item.id}`} className="inline-flex items-center">
+        <button
+          type="button"
+          onClick={() => {
+            if (item.action === "audit") onOpenAuditModal();
+            else if (item.href) router.push(item.href);
+          }}
+          className="inline-flex items-center gap-2 whitespace-nowrap px-4 font-mono text-[10px] font-medium tracking-[0.1em] text-ink-secondary transition-colors hover:text-ink"
+        >
+          <span
+            className="h-[5px] w-[5px] shrink-0"
+            style={{ backgroundColor: colorMap[item.tone] }}
+          />
+          <span>{item.text}</span>
+        </button>
+        <span aria-hidden="true" className="text-ink-faint">
+          —
+        </span>
+      </span>
+    ));
+
   return (
     <div
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      className="relative border-b border-rule bg-surface"
+      data-live-marquee="true"
+      className="marquee-wrap relative flex h-9 items-center overflow-hidden border-b border-rule bg-surface"
     >
-      <div className="mx-auto flex h-9 max-w-[1440px] items-center justify-between gap-3 overflow-hidden px-4 sm:px-6 lg:px-8">
-        <div className="flex min-w-0 items-center gap-3 overflow-hidden">
-          <div className="flex shrink-0 items-center gap-2 font-mono text-[9px] font-medium uppercase tracking-[0.14em] text-ink">
-            <span
-              className="live-square-breathe h-[6px] w-[6px] shrink-0"
-              style={{ backgroundColor: "var(--botanical)" }}
-            />
-            <span className="hidden sm:inline">Live Pre-Press</span>
-            <span className="sm:hidden">Live</span>
-          </div>
-
-          <span className="h-3 w-px shrink-0 bg-rule" />
-
-          <button
-            key={active.id}
-            type="button"
-            data-activity-event="true"
-            onClick={() => {
-              if (active.action === "audit") onOpenAuditModal();
-              else if (active.href) router.push(active.href);
-            }}
-            className="ticker-slide-in flex min-w-0 items-center gap-2 truncate text-left font-mono text-[11px] font-medium text-ink transition-colors hover:underline underline-offset-4"
-          >
-            <span
-              className="hidden h-1.5 w-1.5 shrink-0 sm:inline-block"
-              style={{ backgroundColor: colorMap[active.tone] }}
-            />
-            <span className="truncate">{active.label}</span>
-          </button>
-        </div>
-
-        <div className="hidden shrink-0 items-center gap-3 font-mono text-[10px] tabular-nums text-ink-muted sm:flex">
-          {(active.href || active.action) && (
-            <button
-              type="button"
-              onClick={() => {
-                if (active.action === "audit") onOpenAuditModal();
-                else if (active.href) router.push(active.href);
-              }}
-              className="uppercase tracking-[0.06em] text-ink underline decoration-rule underline-offset-2 hover:decoration-ink"
-            >
-              {active.action === "audit" ? "Verify →" : "Inspect →"}
-            </button>
-          )}
-          <span>
-            {String((index % events.length) + 1).padStart(2, "0")}/
-            {String(events.length).padStart(2, "0")}
-          </span>
-        </div>
+      {/* Left Fixed Label */}
+      <div className="z-10 flex h-full shrink-0 items-center gap-2 border-r border-rule bg-surface px-3 font-mono text-[9px] font-medium uppercase tracking-[0.14em] text-ink sm:px-5">
+        <span
+          className="live-square-breathe h-[5px] w-[5px] shrink-0"
+          style={{ backgroundColor: "var(--botanical)" }}
+        />
+        <span className="hidden sm:inline">Live Press Wire</span>
+        <span className="sm:hidden">Live</span>
       </div>
 
-      {/* Live 3.0s progress rule along bottom edge */}
-      {!paused && events.length > 1 && (
-        <div
-          key={`prog-${index}`}
-          aria-hidden="true"
-          className="ticker-progress-bar pointer-events-none absolute bottom-0 left-0 h-[1.5px] w-full"
-          style={{ backgroundColor: colorMap[active.tone], opacity: 0.65 }}
-        />
-      )}
+      {/* Seamless Infinite Dual Track */}
+      <div className="min-w-0 flex-1 overflow-hidden">
+        <div className="marquee-track" data-marquee-track="true">
+          <div className="flex shrink-0 items-center">{renderTrack("a")}</div>
+          <div className="flex shrink-0 items-center" aria-hidden="true">
+            {renderTrack("b")}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

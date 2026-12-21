@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Sun, Moon, ChevronDown } from "lucide-react";
 import { useActiveUser } from "@/components/UserContext";
 import { useTheme } from "@/components/ThemeContext";
+import { ReadingProgressBar } from "@/components/ReadingProgressBar";
 import type { AuditVerifyResult } from "@/lib/types";
 
 function getShortRole(role: string): string {
@@ -235,13 +236,18 @@ export function Navbar({
               )}
             </button>
 
-            {/* Primary Sharp-Cornered Upload Proof Button */}
+            {/* Primary Sharp-Cornered Upload Proof Button w/ Editorial Dual-Text Slide */}
             <button
               type="button"
               onClick={onOpenUploadModal}
-              className="inline-flex min-h-[36px] items-center rounded-[2px] bg-action px-3.5 text-[12px] font-medium text-action-fg transition-colors hover:bg-action-hover whitespace-nowrap"
+              className="btn-editorial inline-flex min-h-[36px] items-center rounded-[2px] bg-action px-3.5 text-[12px] font-medium text-action-fg transition-colors hover:bg-action-hover whitespace-nowrap"
             >
-              <span className="hidden sm:inline">Upload Proof</span>
+              <span className="btn-label-wrap hidden sm:inline-flex">
+                <span className="btn-label-primary">Upload Proof</span>
+                <span className="btn-label-hover" aria-hidden="true">
+                  Upload Proof
+                </span>
+              </span>
               <span className="sm:hidden">Upload</span>
             </button>
           </div>
@@ -261,6 +267,7 @@ export function Navbar({
           </div>
         )}
       </div>
+      <ReadingProgressBar />
     </header>
   );
 }
